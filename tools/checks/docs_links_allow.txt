@@ -1,0 +1,3 @@
+# Broken relative links that predate tools/checks/docs_links.py, as `source.md -> target`.
+# Fix the link and delete its line; the check warns about lines that no longer match.
+# Never add a line for a link you just broke.

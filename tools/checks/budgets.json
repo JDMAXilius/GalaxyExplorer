@@ -1,0 +1,13 @@
+{
+  "_comment": "Ratchet ceilings for tools/checks/budgets.py. A count may fall, never rise. Lower a ceiling with `python3 -I tools/checks/budgets.py --update`; raising one needs an owner decision recorded in docs/decisions.md.",
+  "_measured": "2026-12-06, updated from 224 runtime files",
+  "ceilings": {
+    "singletons": 21,
+    "find_calls": 75,
+    "resources_load": 6,
+    "update_methods": 99,
+    "invoke_repeating": 1,
+    "ui_polling": 20,
+    "files_over_600": 9
+  }
+}

@@ -1,0 +1,9 @@
+# Shaders excused from the stereo-macros rule (tools/checks/stereo_macros.py). One repo-relative path per line;
+# ' #' starts a comment. Excuses the missing macros only - #pragma geometry and target > 4.5 still fail.
+# Every entry is a known, ticketed defect. Remove the line in the same commit that fixes the shader; the check
+# warns about entries that no longer match anything.
+
+# R2-P2-01 (absorbs CS-095 / CS-118): the full-screen compose/clear passes have no stereo macros, so on the
+# Single Pass Instanced Android build they draw one eye. Invisible on Link (multi-pass).
+Assets/shaders/screen_compose_shader.shader  # R2-P2-01
+Assets/shaders/screen_clear_shader.shader    # R2-P2-01
