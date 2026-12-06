@@ -58,8 +58,10 @@ OpenXR 1.18 · XRI 3.6 · BiRP`. One canonical copy in `.agents/skills/`; `.clau
 | R0-P2-09 | evals | each skill: 3 prompts, run with and without the skill in a fresh session; keep only skills that change outcomes |
 
 ### P3 · Device bridge (metavr)
-- **R0-P3-01 [TERM]** Install `metavr@1.11.0` pinned (`npm i -g @meta-quest/metavr@1.11.0`), not `metavr init`. Register MCP with
-  `metavr mcp install claude-code --execute --name metavr` after a `--dry-run` review; start with `--no-telemetry`.
+- **R0-P3-01 [TERM]** Install `metavr` 1.11.0 pinned (native Windows installer, then `metavr update --version 1.11.0`, or
+  `npm i -g @meta-quest/metavr@1.11.0`); never `metavr init` in the repo and never an unpinned `npx -y metavr`. Register the MCP
+  server in **local scope only** (never a committed `.mcp.json`: cloud sessions connect committed servers without asking) with
+  `metavr mcp install claude-code --execute --name metavr` after a `--dry-run` review; run it with `--no-telemetry`.
 - **R0-P3-02 [TERM]** Smoke: `device list`, cold launch `com.jdmaxilius.cosmicsimulationxr` with verify, Unity logcat filter,
   `capture screenshot`, `perf capture --mode vr`; set `setprop debug.crcs.disable_charging_boost 1` for any measurement.
 - **R0-P3-03 [CC]** `tools/quest/` wrappers + `quest-device-run` skill references the exact commands that worked.

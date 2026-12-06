@@ -21,8 +21,9 @@ project's own measurements. Where sources disagree, the stricter value is chosen
 | Near panels (palm menu, poke) | 0.42-0.46 m | Meta: direct-touch band |
 | Mixed hands + controller panel | about 0.7 m | Meta MR guidelines |
 | Primary panel width | **≤ 0.80 m at 1 m (≈ 44° horizontal)**; side panels angled 20-25° towards the player | today's shell is 1.145 m (≈ 60°): too wide, causes head turns |
-| Body text | ≥ 1.0° (≈ 18 mm em at 1 m; ≥ 24 px at 0.00077 m/px) | `hz-immersive-designer` "≥ 1°"; Meta pages say 14 px min / 18 px comfortable at their scale: 1° is stricter |
-| Secondary text (captions, units) | ≥ 0.8° (≥ 20 px) | today most text is 0.7-0.85°: below target |
+| Body text | **1.5° target** (≈ 26 mm em at 1 m; ≈ 34 px at 0.00077 m/px), confirmed on the headset | Meta skills give 1.0° minimum and 1.5° for body text; Meta's typography page returned empty, so this is checked in the R5-P6 device walkthrough |
+| Secondary text (captions, units) | ≥ 1.0° minimum (≈ 17.5 mm em; ≈ 23 px) | today most text is 0.7-0.85°: below the minimum |
+| Reading cards | 1.0-1.5 m, angularly scaled with h = 2·d·tan(θ/2) | Meta MR guidelines (about 1 m) and skills (1.2-1.5 m) |
 | Ray targets | ≥ 48 mm at 1 m (≈ 2.75°), spacing ≥ 12 mm | skill: 48 mm ray; Meta guidelines: 22 mm minimum. 48 mm chosen |
 | Poke targets | ≥ 64 mm, spacing ≥ 12 mm | skill: 64 mm hands |
 | Contrast | ≥ 4.5:1 for text, opaque dark plates over passthrough, no pure white | Meta |
@@ -117,7 +118,7 @@ heavier for body text. Fonts: replace Segoe UI (licence) with an open font famil
 
 ## 10. UI acceptance fixtures (detail in `05_SPECS_AND_FIXTURES.md`)
 
-FX-UI-01 every control reachable by ray, poke, controller and mouse · FX-UI-02 body text ≥ 1.0° at default distance ·
+FX-UI-01 every control reachable by ray, poke, controller and mouse · FX-UI-02 no text below 1.0° and body text at 1.5° at default distance ·
 FX-UI-03 targets ≥ 48 mm (ray) / 64 mm (poke) · FX-UI-04 Back closes the top layer on all four inputs · FX-UI-05 notices visible
 while the shell is hidden · FX-UI-06 card opens within one frame of `SelectionChanged` · FX-UI-07 panel recalls on recenter and
 palm Dock · FX-UI-08 text size 150% reflows without clipping · FX-UI-09 primary group ≤ 44° wide at 1 m · FX-UI-10 no UI
