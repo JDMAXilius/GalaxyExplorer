@@ -9,7 +9,8 @@ You are the only agent allowed to touch the running Unity editor. Everything bel
 
 ## The relay
 
-- Client: `node <scratchpad>/umcp.js run <file.cs>`; compile helper: `<scratchpad>/compile.ps1`. Recreate them from `CLAUDE.md` if the scratchpad is empty.
+- Client: `node tools/mcp/umcp.js run <file.cs>`; compile helper: `tools/mcp/compile.ps1`; play mode: `tools/mcp/enter_play_mode.cs` / `leave_play_mode.cs`. They are checked in — read `tools/mcp/README.md`; never recreate them in a scratchpad. The relay is deprecated by Unity; rework R0-P4 moves this agent to the Unity CLI (`tools/unity/`).
+- You run alone: a `PreToolUse` hook takes `.claude/locks/unity-editor.lock` when you start and a `SubagentStop` hook releases it. If you were refused because of the lock, another editor agent is running.
 - Command shape: `internal class CommandScript : IRunCommand { public void Execute(ExecutionResult result) { … } }`.
 - **`result.Log` reaches you; `Debug.Log` often does not.** Log through `result`. `Debug.LogWarning` and `Debug.LogError` do come through.
 - **`NOT-OK` is reported on any logged warning, even when the command succeeded.** Read the actual log lines before believing something failed.

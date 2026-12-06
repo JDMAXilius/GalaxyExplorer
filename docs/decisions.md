@@ -6,6 +6,22 @@ you change one, update the affected docs in the same commit.
 
 ---
 
+## 2026-12-06 — Rework programme
+
+### D-017 — Skill and tool intake: rewrite, pin, credit (PROPOSED, awaiting the owner)
+**Decision (proposed).** No third-party agent skill, plugin or MCP server is installed live. A useful one is read at a pinned
+40-character commit, grepped for injected instructions and scripts, rewritten in our own words as a project skill under
+`.agents/skills/`, version-stamped (`compatibility:` Unity, OpenXR, XRI versions) and logged in `Assets/_sources/CREDITS.md` with
+source, commit and licence. Apache-2.0 sources keep their copyright line and a "modified" note; Unity Companion License material is
+used inside this Unity project only; proprietary packages are used, never copied. **Exceptions:** first-party vendor tools, always
+pinned — Meta's `metavr` (1.11.0) and Unity's CLI and its own skills. Device-touching MCP servers are registered in local scope,
+never in a committed `.mcp.json`.
+**Why.** Snyk's February 2026 audit of 3,984 public skills found 13.4% with a critical issue and 76 malicious; unpinned `npx -y`
+pulls whatever is newest; most packs assume URP or the Meta XR SDK, which this project does not use, so installed skills would
+steer agents wrong (`reports/Agent tools usage and project rework.md`).
+**Consequence.** Enforced in part by `.claude/settings.json` and `.claude/hooks/guard.mjs` (unpinned `npx -y` blocked, `metavr init`
+denied). Rework R0-P2 writes the first project skills under this rule. Takes effect when the owner approves (G0).
+
 ## 2026-10-15 — Quest readiness
 
 ### D-016 — Headset UI: ray-first panels, world-locked with recall, headset paths for every desktop action

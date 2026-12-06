@@ -108,6 +108,10 @@ starting, so it asked again.
 
 ## 4. Run the smoke walk
 
+> **Parked (CS-334):** `smoke.cs` now walks the parked rework in `Assets/Cosmic` and only runs with `COSMIC_REWORK` defined. The
+> live app's checks are `AppCheck` (legacy UI; UI 2.0 off) and `Ui2SelfCheck`; rework R1-P2 replaces them with an acceptance walk
+> on the Unity CLI. The steps below are kept for the parked rework.
+
 ```bash
 # 1. In the editor, open main_scene — or exactly one view scene, which quick-starts through
 #    PlayFromViewScene and skips the intro. Save anything dirty.

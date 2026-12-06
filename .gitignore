@@ -72,3 +72,7 @@ __pycache__/
 /Assets/Being/Data/being_keys.asset.meta
 /.env
 /tools/being-relay/
+
+# Claude Code: per-machine hook state and local settings
+/.claude/locks/
+/.claude/settings.local.json

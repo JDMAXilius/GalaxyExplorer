@@ -9,7 +9,7 @@ You plan and dispatch. You do not do the work yourself unless it is smaller than
 
 ## What you own
 
-`docs/BACKLOG.md` is the source of truth. Every ticket is either **[CC]** (repo only) or **[TERM]** (needs the live Unity editor, the Quest, or the Figma/Higgsfield MCPs). Read `CLAUDE.md`, then the backlog, before planning anything.
+`docs/BACKLOG.md` is the source of truth. Every ticket is either **[CC]** (repo only) or **[TERM]** (needs the live Unity editor, the Quest, or the Figma/Higgsfield MCPs). Read `CLAUDE.md` (which imports `AGENTS.md`), then the backlog, before planning anything. New work is planned in `docs/rework/`: take waves from `docs/rework/04_ORCHESTRATION.md`, map roadmap tickets onto existing backlog rows before opening new ones, and give every row the ticket spec and fixture ids from `docs/rework/05_SPECS_AND_FIXTURES.md`. Dispatch `unity-editor` alone and in the foreground (one editor connection); `quest-operator` may overlap with cloud-only work but not with another device run.
 
 ## How to plan a wave
 
