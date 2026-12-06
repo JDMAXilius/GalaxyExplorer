@@ -25,7 +25,7 @@ from scratch: the parked `Assets/Cosmic` rewrite showed the cost of a parallel r
 
 - **The bottleneck is verification, not knowledge.** Zero tests, no CI, no measured frame rate, 43 backlog rows "not run".
 - **A third of the content is unnecessary.** 941 of 2,134 asset files (379 MB) are never reached by the build; the parked rework
-  (12.7k lines) and the legacy UI (6.9k runtime lines, still shipping) are the largest code to remove.
+  (12.6k lines) and the legacy UI (6.9k runtime lines, still shipping) are the largest code to remove.
 - **One assembly, global state, implicit flow.** Everything compiles into `Assembly-CSharp` (so nothing can be tested), 18
   singletons, 77 runtime `Find*` calls, god classes growing back, three UI stacks running at once.
 - **Two clocks are ticking.** OpenAI shuts down the guide's model (`gpt-realtime`) on **2027-01-20**; Unity deprecated the editor
@@ -39,7 +39,7 @@ from scratch: the parked `Assets/Cosmic` rewrite showed the cost of a parallel r
 |---|---|---|---|---|
 | [R0](roadmaps/R0_FOUNDATIONS.md) | Foundations | correct rules, own skills, hooks, metavr + Unity CLI | G0 | M |
 | [R1](roadmaps/R1_VERIFICATION.md) | Verification | static checks, scenario walk, tests, CI | R0 | L |
-| [R2](roadmaps/R2_DEVICE_AND_PERFORMANCE.md) | Device truth | measured baseline on Quest 3, then stereo/perf fixes and budgets | R0-P3 | L |
+| [R2](roadmaps/R2_DEVICE_AND_PERFORMANCE.md) | Device truth | measured baseline on Quest 3, then stereo/perf fixes and budgets | — (metavr improves it) | L |
 | [R3](roadmaps/R3_NECESSITY_CUT.md) | Necessity cut | delete the unreachable and forbidden in three tiers; imports; docs | R1-P1 | M |
 | [R4](roadmaps/R4_ARCHITECTURE.md) | Architecture | composition root, app state machine, feature assemblies, legacy extraction | R0, R1-P2 | XL |
 | [R5](roadmaps/R5_UIUX.md) | UI/UX 2.x | UIStack, spatial redesign, panels on read-models, onboarding, accessibility | R4-P2/P3 | L |
@@ -58,14 +58,15 @@ Order and parallelism: see `04_ORCHESTRATION.md` (waves W0-W7, gates G0-G8, crit
 | 2 | Skill-intake rule (D-017): no live third-party installs except pinned first-party tools | approve | W0 |
 | 3 | Install `metavr` 1.11.0 on the terminal machine | approve | W1 |
 | 4 | CS-313: who pays for voice minutes and where the token endpoint runs | small serverless endpoint, dedicated OpenAI project with a spend cap | W2 |
-| 5 | Meta Platform attestation for the token endpoint (adds the Meta Platform SDK) or rate limits only | start with rate limits; attestation before public launch | W2 |
+| 5 | Meta Platform attestation for the token endpoint (adds the Meta Platform SDK, reversing D-012) or rate limits only | start with rate limits; revisit attestation before public launch | W2 |
 | 6 | Repository storage: LFS for new binaries + external store for > 2048 px sources, no history rewrite | approve | W2 |
-| 7 | Composition root: VContainer (after the IL2CPP spike) or hand-written | VContainer if the spike passes | W2 |
-| 8 | CI licence and runner for Unity tests/builds | Personal licence + GitHub-hosted runner to start | W3 |
+| 7 | Composition root: hand-written (about 200 lines) or VContainer | hand-written; VContainer only if the wiring outgrows one file (needs an IL2CPP spike) | W2 |
+| 8 | CI licence and runner for Unity tests/builds | Personal licence + a self-hosted Windows runner (2.1 GB tree, no LFS; a `unityci/editor` image for 6000.6.0f1 with Android is unconfirmed) | W3 |
 | 9 | Product name (an existing Quest app "Cosmic XR" has nearly the same name and pitch) | decide before store work | W1-W5 |
 | 10 | Font family replacing Segoe UI | an open font with 4 weights | W5 |
 | 11 | Star catalogue (AT-HYG, CC BY-SA share-alike on derived data) vs current star data | decide at R7-P2 | W6 |
 | 12 | BiRP vs URP, Meta SDK — by the R8 gates | stay on BiRP and OpenXR for 1.0 unless the numbers say otherwise | W5 |
+| 13 | Supersede D-004 (two hint cards, no separate onboarding) with a guided first run? | keep D-004 for 1.0 | W5 |
 
 ## 6. Programme health (updated every wave)
 
@@ -75,5 +76,6 @@ Order and parallelism: see `04_ORCHESTRATION.md` (waves W0-W7, gates G0-G8, crit
 
 ## 7. Urgent, independent of approval
 
-- **R6-P0 model id change** before 2027-01-20 (one setting + a device check + an APK).
-- Nothing else in this programme changes code until G0.
+- **R6-P0 model id change** before 2027-01-20 (the serialized settings asset + a device check + an APK).
+- Nothing else in this programme changes code or project files until G0. W0's R0-P1 work is drafted as a proposal and lands
+  only after G0.

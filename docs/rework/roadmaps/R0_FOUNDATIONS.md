@@ -26,17 +26,20 @@ multiplies errors (research: agents default to `UnityEngine.Input`, assume URP, 
   `CLAUDE.md` only; after compaction only the top of a file reliably survives.
 - **R0-P1-02 [CC] Fix agent drift.** `unity-editor.md` (stop recreating the relay client), `unity-code.md` (`GetEntityId` rule),
   `tools/mcp/README.md` §4 (old walk). Add `quest-operator.md` (terminal-only, metavr, read-only by default).
-- **R0-P1-03 [CC] `.claude/settings.json`.** Deny: force push, edits under `ProjectSettings/` outside platform tickets, `npx -y`
-  without a version. Ask: device-mutating metavr commands (`app install`, `shell`, `vrruntime set`, `files push`). Allow: read-only
-  metavr (`vr_docs_*`, `cli_help`, `device list`, `log`), `tools/checks/*`.
-- **R0-P1-04 [CC] Hooks.** `PreToolUse` on Edit/Write of `*.cs`: block `UnityEngine.Input`, `GetInstanceID`, `CompilePlayerScripts`,
-  new `FindObjectOfType` outside `App/Boot`. `PreToolUse` on `Agent` with `subagent_type: unity-editor`: take
+- **R0-P1-03 [CC] `.claude/settings.json`.** Deny: force push, edits under `ProjectSettings/` outside platform tickets. Ask:
+  device-mutating metavr commands (`app install`, `shell`, `vrruntime set`, `files push`). Allow: read-only metavr (`vr_docs_*`,
+  `cli_help`, `device list`, `log`), `tools/checks/*`. (An unpinned `npx -y` cannot be expressed as a permission glob: a hook in
+  P1-04 rejects it.)
+- **R0-P1-04 [CC] Hooks.** `PreToolUse` on Edit/Write of `*.cs`: block `UnityEngine.Input`, `GetInstanceID`, `CompilePlayerScripts`
+  in code (comments and strings skipped); new `FindObjectOfType`/singletons are left to the R1 budget ratchet, since 77 sites exist
+  today. `PreToolUse` on Bash: reject `npx -y <pkg>` without an `@version`. `PreToolUse` on `Agent` with `subagent_type: unity-editor`: take
   `.claude/locks/editor.lock`; `SubagentStop`: release; `SessionStart`: clear stale locks. Scripts in bash with a PowerShell twin
   (the terminal runs Windows).
 - **R0-P1-05 [CC] Skill-intake decision (D-017).** No live install of third-party skills/plugins; read at a pinned 40-char commit,
   rewrite in our words, record source + commit + licence in `CREDITS.md`; Apache-2.0 sources keep the copyright line and a
-  "modified" note; Unity Companion License and Meta proprietary packages are used, not copied. Exceptions: Meta `metavr` and Unity's
-  own CLI skills (first-party vendor tools, pinned).
+  "modified" note; Unity Companion License material (e.g. XRI sample files) is used inside this Unity project under its licence,
+  never rewritten into our own code or redistributed outside it; Meta proprietary packages are used, not copied. Exceptions to
+  "no live install": Meta `metavr` and Unity's own CLI skills (first-party vendor tools, pinned).
 - **Exit:** FX-GOV-01..04 pass (hooks block a seeded bad edit; settings deny a force push; lock prevents a second editor agent;
   `AGENTS.md` imported).
 
@@ -50,18 +53,20 @@ OpenXR 1.18 · XRI 3.6 · BiRP`. One canonical copy in `.agents/skills/`; `.clau
 | R0-P2-01 | `skill-intake` | D-017, skill security research |
 | R0-P2-02 | `birp-openxr-guardrails` | CLAUDE.md stack rules, `SHADER_STEREO_AUDIT.md`, research on URP-only features |
 | R0-P2-03 | `unity-verification-ladder` | Unity CLI docs, `chongdashu/unreal-5.9-skill` pattern, existing `smoke.cs` |
-| R0-P2-04 | `stereo-shader-check` | Unity SPI manual, audit, metavr per-eye screenshot |
+| R0-P2-04 | `stereo-shader-check` | Unity SPI manual, audit, one-eye-at-a-time device check (metavr screenshots composite both eyes) |
 | R0-P2-05 | `quest-device-run` | Meta `hz-vr-debug`, `hz-quest-verify-first`, metavr CLI reference |
 | R0-P2-06 | `quest-perf-budget` | Meta `hz-perfetto-debug`, `hz-simpleperf-debug`, VRC Performance.1, Unity perf page |
 | R0-P2-07 | `xr-ui-stack` | `03_UIUX_SPEC.md`, `ue5-ui-architecture` layer pattern |
 | R0-P2-08 | `immersive-ux-review` | Meta `hz-immersive-designer`, hands and MR guidelines |
-| R0-P2-09 | evals | each skill: 3 prompts, run with and without the skill in a fresh session; keep only skills that change outcomes |
+| R0-P2-09 | evals | each skill: 3 prompts, run with and without the skill in a fresh session; keep only skills that change outcomes (the research proposed six; nine are drafted here and the evals decide which survive) |
 
 ### P3 · Device bridge (metavr)
 - **R0-P3-01 [TERM]** Install `metavr` 1.11.0 pinned (native Windows installer, then `metavr update --version 1.11.0`, or
   `npm i -g @meta-quest/metavr@1.11.0`); never `metavr init` in the repo and never an unpinned `npx -y metavr`. Register the MCP
   server in **local scope only** (never a committed `.mcp.json`: cloud sessions connect committed servers without asking) with
-  `metavr mcp install claude-code --execute --name metavr` after a `--dry-run` review; run it with `--no-telemetry`.
+  `metavr mcp install claude-code --execute --name metavr` after a `--dry-run` review (its output has not been seen yet; if it
+  does not do what is expected, register directly with `claude mcp add --scope local` pointing at the pinned binary); run it
+  with `--no-telemetry`.
 - **R0-P3-02 [TERM]** Smoke: `device list`, cold launch `com.jdmaxilius.cosmicsimulationxr` with verify, Unity logcat filter,
   `capture screenshot`, `perf capture --mode vr`; set `setprop debug.crcs.disable_charging_boost 1` for any measurement.
 - **R0-P3-03 [CC]** `tools/quest/` wrappers + `quest-device-run` skill references the exact commands that worked.

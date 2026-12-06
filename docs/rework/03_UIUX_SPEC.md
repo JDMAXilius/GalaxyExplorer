@@ -60,7 +60,7 @@ HUD      (palm menu, recall cue, hint cards, guide orb state)               alwa
 | Help | gestures and shortcuts | modal panel | modal / H key | per-platform illustrations |
 | Palm menu | Dock (recall), Reset, Pause, About | on palm, 0.45 m band | keyboard shortcuts | ≥ 64 mm targets |
 | Time bar (R7) | scrub simulated time | below primary group | bottom bar | play/pause, rate, date, "now" |
-| Hint cards | first-run gesture teaching | near the hand, then world-locked | screen overlay | 3 steps max, skippable |
+| Hint cards | first-run gesture teaching (D-004: two cards) | near the hand, then world-locked | screen overlay | "pinch to grab", "two hands to resize"; skippable |
 
 ## 5. Interaction map (every action, every input)
 
@@ -76,15 +76,20 @@ HUD      (palm menu, recall cue, hint cards, guide orb state)               alwa
 | Go to a place | rail tile | rail tile | rail tile / number keys | "take me to the Milky Way" |
 | Recall the panel | palm up → Dock | menu button | Home | — |
 | Back | palm back gesture / Back | B | Esc | "close that" |
-| Pause | palm pause | menu (long) | N / Space | — |
+| Pause | palm pause | menu (long) | N | — |
 | Labels on/off | Settings switch | Settings switch | L | "show labels" |
 | Help | Help in Settings | same | H / F1 | "what can I do?" |
-| Time scrub (R7) | time bar | time bar | [ ] keys, bar | "show the sky on my birthday" |
+| Show/hide the guide | orb / palm menu | orb | C (existing) | — |
+| Passthrough preview | Settings > environment | same | P (existing, desktop preview) | "turn the room off" |
+| Show/hide the panel | palm Dock | menu button | Tab (existing) | — |
+| Place hotkeys | — | — | 1-9, 0, M (existing) | — |
+| Time scrub (R7) | time bar | time bar | [ ] keys, bar (pause key chosen in R7; Space stays with the hint cards) | "show the sky on my birthday" |
 
 ## 6. Key flows
 
-1. **First run:** Boot → place Earth in the room (hands or mouse) → hint card 1 (pull) → hint card 2 (open the panel) →
-   hint card 3 (talk to the guide, skippable without a microphone) → Solar System.
+1. **First run (D-004, locked 11 Sep 2026):** Boot → the original intro (place Earth in the room, hands or mouse) → hint card
+   "pinch to grab" → hint card "two hands to resize" → the galaxy. No separate onboarding. (Changing this needs the owner to
+   supersede D-004: decision #13 in `00_README.md`.)
 2. **Returning user:** Boot → last place, panel summoned, no hints.
 3. **Explore a body:** point → hover glow + label → pull → card opens (event, not polling) → narration optional → throw back →
    card stays until closed or another body is pulled.
@@ -115,6 +120,8 @@ HUD      (palm menu, recall cue, hint cards, guide orb state)               alwa
 Tokens (colour, type scale, spacing, radius) live in one theme asset generated from the Figma tokens (`docs/design/v2/*tokens*`)
 and are applied by the UI builders. Dark opaque plates (#181D24 family) over passthrough, one accent colour, Regular weight or
 heavier for body text. Fonts: replace Segoe UI (licence) with an open font family covering the type scale (owner choice).
+
+Every behaviour change from this spec updates `docs/GDD.md` (the design contract) in the same commit.
 
 ## 10. UI acceptance fixtures (detail in `05_SPECS_AND_FIXTURES.md`)
 

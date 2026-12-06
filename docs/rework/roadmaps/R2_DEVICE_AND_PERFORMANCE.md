@@ -7,15 +7,15 @@ unverified backlog rows all depend on device numbers that do not exist yet.
 | | |
 |---|---|
 | Lead | Terminal operator (`quest-operator`) · principal engineer for fixes |
-| Depends on | R0-P3 (metavr) |
-| Unlocks | G2 (baseline), R8-P2 (pipeline gate), R3-P3 priorities, R7 performance headroom |
+| Depends on | nothing to start: CS-372, CS-382 and CS-384 run today with adb and OVR Metrics; R0-P3 (metavr) adds Perfetto capture and screenshots when ready |
+| Unlocks | G2 (baseline), R8-P2 (pipeline gate), R3-P3 priorities, R7-P6 performance headroom, G7 (budgets met) |
 | Exit gates | **G2 Baseline measured** (P1) · **G4p Performance at target** (P2) |
 
 ## Phases
 
 | Phase | Name | Track | Size | Depends on |
 |---|---|---|---|---|
-| P1 | Baseline device pass | TERM | M | R0-P3 |
+| P1 | Baseline device pass | TERM | M | — (metavr when available) |
 | P2 | Fix what the numbers show | CC + TERM | L | P1 |
 | P3 | Budgets enforced | CC + TERM | S | P2, R1-P5 |
 
@@ -27,16 +27,20 @@ passthrough caps Quest 3 at CPU level 3 / GPU level 2, Development Build only fo
 - **R2-P1-03** Quest wave verification (CS-384, needs the UI 2 shell prefab rebuilt first).
 - **R2-P1-04** Per place (Intro, Solar System, Milky Way, Sagittarius A*, nebulae, galaxies, Cosmic Web): OVR Metrics CSV (fps,
   frame time, GPU/CPU utilisation, stale frames), one Perfetto trace, draw calls and triangles from the Unity profiler.
-- **R2-P1-05** Per-eye screenshots of every place (stereo truth; only the device shows Single Pass Instanced output).
-- **R2-P1-06** Link investigation CS-386 (every second editor Play fails).
+- **R2-P1-05** Stereo truth per place: an operator pass with one eye closed at a time (CS-382 rows); metavr screenshots composite
+  both eyes, so a true per-eye capture is "verify" (only the device shows Single Pass Instanced output).
+- **R2-P1-06** Link: reproduce CS-386 (every second editor Play fails) and capture logs for the [CC] fix row.
 - **Deliverable:** `docs/release/runs/<date>-baseline.md` with a table per place; becomes the reference for G2.
 - **Exit:** FX-DEV-05 baseline file committed with all places measured.
 
 ### P2 · Fix what the numbers show
-- **R2-P2-01 Stereo:** stereo macros in `screen_compose_shader` and `screen_clear_shader`; `SetInstanceMultiplier` at the four
-  `DrawProcedural` sites (CS-118); per-eye check of the 25 earlier fixes (CS-095).
-- **R2-P2-02 Refresh rate:** request the display refresh rate explicitly through the XR display subsystem (72 Hz baseline; 90 Hz
-  only where P1 shows headroom); log the granted rate at start.
+- **R2-P2-01 Stereo:** stereo macros in `screen_compose_shader` and `screen_clear_shader`; for the four `DrawProcedural` sites,
+  first the [TERM] measurement of whether BiRP already applies the instance multiplier, then `SetInstanceMultiplier` only if it
+  does not (adding it blindly could double the instance count); one-eye check of the 25 earlier fixes (CS-095).
+- **R2-P2-02 Refresh rate:** request the display refresh rate explicitly (72 Hz baseline; 90 Hz only where P1 shows headroom);
+  **verify** the exact API: Unity OpenXR's Meta display-utilities feature with `TryRequestDisplayRefreshRate`, enabled for Android;
+  log the granted rate at start.
+- **R2-P2-07 [CC]** Fix CS-386 from the P1-06 logs.
 - **R2-P2-03 Performance levels:** confirm how to set CPU/GPU levels without OVRPlugin (OpenXR performance settings extension via
   Unity OpenXR, if available; else rely on defaults); dev-only `setprop` for experiments.
 - **R2-P2-04 Per-place budget fixes** ordered by the worst place: draw calls (Meta: 200-300 busy, up to 700-1000 light scenes),
@@ -51,6 +55,7 @@ passthrough caps Quest 3 at CPU level 3 / GPU level 2, Development Build only fo
 - **R2-P3-02** `tools/quest/perf-capture` + `perf compare` against the last baseline on every release candidate; a regression
   over 10% blocks the candidate.
 - **R2-P3-03** 30-minute thermal/comfort run (VRC Performance.2 is retired, but sustained clocks still matter for passthrough).
+- **Exit:** FX-PERF-02 (every place within `PERF_BUDGET.md`), FX-PERF-03 (perf compare in the RC checklist).
 
 ## Risks
 - VrApi FPS log lines may not appear for an OpenXR app → rely on OVR Metrics and Perfetto.

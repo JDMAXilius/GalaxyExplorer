@@ -10,7 +10,8 @@ showed the cost of a parallel rebuild).
 | Lead | Principal engineer (cloud) · terminal operator validates every move wave |
 | Depends on | G1 (tooling), R1-P2 (scenario harness) before P1; R1-P3 grows alongside |
 | Unlocks | R5 (UI on the UIStack), R6-P2 (guide tools through `IAppCommands`), R7 (simulation services), R3-P5/P6 |
-| Exit gates | **G5 Legacy UI cutover** (P3, owner headset walkthrough) · **G6s Structure complete** (P4-P6) |
+| Exit gates | **G5 Legacy UI cutover** (P3, owner headset walkthrough); P4-P6 exits (FX-ARC-04..06) feed G7 |
+| Existing backlog rows absorbed | CS-341 (assemblies) → R4-P1/P4; CS-347/CS-348 splits → R4-P4; CS-350 → R4-P3; CS-355 to CS-357 (builder consolidation) → R4-P5 |
 
 ## Phases
 
@@ -28,10 +29,12 @@ showed the cost of a parallel rebuild).
 - **R4-P1-02 [CC]** Third-party asmdefs (`ThirdParty.FlowManager`, `ThirdParty.Layers`, `ThirdParty.SpritePlayable`) so nothing
   first-party has to stay in `Assembly-CSharp`.
 - **R4-P1-03 [CC]** Move runtime scripts (with `.meta`) into `_Project/Game/Runtime` grouped by target feature sub-folders; one
-  `Cosmic.Game` asmdef + `Cosmic.Game.Editor`. GUIDs are preserved, so scenes and prefabs keep their references.
-- **R4-P1-04 [TERM]** Validate: `unity recompile` exit 0, open every build scene, acceptance walk 12/12, Android build.
-- **R4-P1-05 [CC+TERM]** VContainer 1.19.0 spike: one scope in Boot, a parent-scoped child scope in an additive scene, IL2CPP
-  build on Quest with `link.xml`; decision recorded (VContainer or hand-written root).
+  `Cosmic.Game` asmdef + `Cosmic.Game.Editor`. GUIDs are preserved, so script references survive; **verify** the serialized
+  UnityEvent type names (`m_TargetAssemblyTypeName: …, Assembly-CSharp`, e.g. four in `prefabs/menu_managers.prefab`): scan
+  all YAML for `, Assembly-CSharp` and rewrite to the new assembly in the same commit.
+- **R4-P1-04 [TERM]** Validate: `unity recompile` exit 0, open every build scene additively, acceptance walk (FX-QA-04), Android build.
+- **R4-P1-05 [CC]** Composition-root decision (#7): hand-written root by default; a VContainer spike (IL2CPP build on Quest with
+  `link.xml`) only if the owner prefers the library.
 - **Exit:** FX-ARC-01 (no first-party script left in `Assembly-CSharp`), FX-QA-04 still green.
 
 ### P2 · Composition root and app flow
@@ -49,6 +52,8 @@ showed the cost of a parallel rebuild).
 - **R4-P3-01** Extract `DockAnchor` and `Choices`; move `beingPrefab` and the mute hook; `Ui2Kit` off `UiPrefabBuilder.Font`.
 - **R4-P3-02** Move every duty `InfoPanel` (19 users) and `DockController` (16 users) still provide to services or UI 2.0.
 - **R4-P3-03** Remove `Ui2Shell.LateUpdate` legacy hiding and `Ui2Explore`'s 0.2 s legacy poll.
+- **R4-P3-05** Move the MIT licence / legal notices page (CS-117: `AboutSlate`, `LegalNotices`, `LegalNoticeText`) into the
+  UI 2.0 Settings > About page. The inherited MIT notice must stay visible in the app; R3-P5 cannot delete `AboutSlate` before this.
 - **R4-P3-04 [OWNER]** Headset walkthrough of UI 2.0 with legacy disabled → **G5**; then R3-P5 deletes the legacy stack.
 
 ### P4 · Layered split and decomposition
@@ -69,7 +74,8 @@ showed the cost of a parallel rebuild).
 
 ### P6 · Asset and scene reorganisation
 - **R4-P6-01 [TERM]** Move art, data, prefabs and scenes into `_Project/Art|Data|Prefabs|Scenes` with Unity's own move (GUIDs kept).
-- **R4-P6-02** Scenes renamed `Boot`, `Core`, `Intro`, `Places/*`; build list updated by `Quest3ProjectSetup`.
+- **R4-P6-02** Scenes renamed `Boot`, `Core`, `Intro`, `Places/*`; build list updated by `Quest3ProjectSetup`; update the
+  about 201 hard-coded `"Assets/…"` paths in 49 editor files (builders, checks) in the same waves.
 - **R4-P6-03** Port the 15 MRTK Standard materials to a project shader (stereo-correct), enabling R3-P6-03.
 - **Exit:** FX-ARC-06 (no first-party asset outside `_Project/`), full acceptance walk + Android build green.
 

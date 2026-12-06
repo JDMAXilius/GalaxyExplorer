@@ -2105,3 +2105,18 @@ Approach, reasoning and phase exit criteria: [design/v2/UNITY_ROADMAP.md](design
 | U2-P8 | Help and first use | Lesson flow, placement, Help index, palm summon, tracking-lost | U2-P2 | in progress: lesson panel, Help index, first-use run in the headset only. Not done: placement step, palm summon restyle, tracking-lost notice; nothing tried on a headset |
 | U2-P9 | Compare | New compare feature, planets first | U2-P5 | in review: compare two bodies of a row at equal or relative size (Change planet, Done). Galaxies and moons not offered |
 | U2-P10 | Cutover | Delete legacy UI, update docs, performance pass, Quest walkthrough | U2-P3 to U2-P8 | in progress: UI 2 is now on by default (builds included); Turn Off in the menu brings the old dock back. Legacy UI code is not deleted yet: that waits for the headset walkthrough. The legacy App Check expects the old dock and fails while UI 2 is on |
+
+---
+
+## Phase 12 — Rework programme (proposed 6 Dec 2026, cloud)
+
+The full plan is in `docs/rework/` (start at `00_README.md`): current state, target architecture, UI/UX spec, ten roadmaps
+(R0-R9) in phases, orchestration (waves W0-W7, gates G0-G8) and a fixtures catalogue. It is **proposed**: apart from CS-388,
+nothing here starts before the owner approves it (G0). Roadmap tickets become rows here when their wave opens; existing rows
+are mapped, not duplicated (`04_ORCHESTRATION.md` §6).
+
+| ID | Track | Ticket | Depends | Status |
+|---|---|---|---|---|
+| CS-388 | CC | R6-P0-01 — Voice model off `gpt-realtime` before OpenAI's announced 2027-01-20 shutdown: change `model` in `Assets/Being/Data/being_settings.asset` (the serialized value wins) and the default in `BeingSettings.cs` to `gpt-realtime-2.1-mini` (`gpt-realtime-2.1` selectable). Acceptance: FX-VO-00 | — | todo (owner to confirm the model choice) |
+| CS-389 | TERM | R6-P0-02 — Verify CS-388 on desktop and Quest (greeting, one round trip, `Mic:` log lines) and build an APK before 2027-01-20 | CS-388 | todo |
+| CS-390 | OWNER | G0 — Approve the rework programme and the decisions in `docs/rework/00_README.md` §5 | — | todo |

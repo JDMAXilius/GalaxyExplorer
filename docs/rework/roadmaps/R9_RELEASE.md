@@ -6,7 +6,7 @@ repeatable release process.
 | | |
 |---|---|
 | Lead | Producer (orchestrator) with the owner · scribe for store copy |
-| Depends on | G7 (UI, guide, features accepted), R2-P3 budgets met, R6-P5 privacy |
+| Depends on | G7 (UI, guide, features accepted), R2-P3 budgets met, R6-P5 privacy, R1-P4 (CI builds) for P3 |
 | Exit gate | **G8 Release candidate approved** |
 
 ## Phases
@@ -20,7 +20,8 @@ repeatable release process.
 
 ### P1 · Product identity (start early: it affects bundle id and every store asset)
 - **R9-P1-01 [OWNER]** Name check: an existing Quest app "Cosmic XR" has nearly the same pitch and name; decide the final name
-  before store submission. Changing the bundle id after release is not possible.
+  before store submission. The bundle id `com.jdmaxilius.cosmicsimulationxr` is locked (CLAUDE.md, D-001a) and does not follow
+  the name: a rename changes the display name, store listing and in-app copy only.
 - **R9-P1-02** Logo, icons, store art from our own sources (no reference-app or Galaxy Explorer branding).
 
 ### P2 · Store readiness
@@ -33,6 +34,7 @@ repeatable release process.
 ### P3 · Release engineering
 - **R9-P3-01** Version scheme and changelog; release candidate checklist (acceptance walk, device pass, perf compare, VRC list).
 - **R9-P3-02** Signing per `RELEASE_SIGNING.md`; keystore outside the repo; CI builds the RC from a tag.
+- **Exit:** FX-REL-01 on the RC build → G8.
 
 ### P4 · Launch and after
 - **R9-P4-01** Launch; feedback channel; triage cadence.

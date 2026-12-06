@@ -18,7 +18,7 @@ proper onboarding and accessibility. Builds on UI 2.0 (kept: its panels, tokens 
 | P2 | Spatial redesign to spec | ui-figma + CC | L | P1 |
 | P3 | Panels rebuilt on read-models | CC | L | P1 |
 | P4 | Palm menu and recall | CC + TERM | S | P1 |
-| P5 | Onboarding redesign | CC + asset-smith | M | P3 |
+| P5 | Onboarding on the new stack | CC | S | P3 |
 | P6 | Accessibility and comfort review on device | TERM + OWNER | M | P2-P5 |
 
 ### P1 · UIStack, presenters, input modes
@@ -50,10 +50,12 @@ proper onboarding and accessibility. Builds on UI 2.0 (kept: its panels, tokens 
 - **R5-P4-02** Recall cue and recenter behaviour verified on device (CS-374/375 follow-up).
 - **Exit:** FX-UI-07.
 
-### P5 · Onboarding redesign
-- **R5-P5-01** New first-run flow: place Earth → three hint steps (pull, open panel, talk to the guide; skippable) → Solar System.
-  Replaces the HoloLens-era timelines and `HintCards` (deleted in R3-P5).
-- **R5-P5-02** Returning-user path: last place, no hints; "replay tutorial" in Help.
+### P5 · Onboarding on the new stack (D-004 kept)
+- **R5-P5-01** Keep D-004: the original intro, then the two hint cards ("pinch to grab", "two hands to resize"), then the galaxy.
+  Re-implement the cards on the UIStack HUD layer (replacing the 1,024-line `HintCards`, deleted in R3-P5) and remove the
+  HoloLens-era onboarding timelines that D-004 no longer uses. A three-step flow with a guide step is only built if the owner
+  supersedes D-004 (decision #13).
+- **R5-P5-02** Returning-user path: last place, no hints; "replay hints" in Help.
 - **Exit:** FX-UX-01 (first run completes on hands, controller and mouse), FX-UX-02 (skippable at every step).
 
 ### P6 · Accessibility and comfort review on device

@@ -13,7 +13,7 @@ the research commits since. Sources: `research_notes/Agent tools usage and proje
 | C# outside samples | 349 files, 75,052 lines | about 30k runtime lines genuinely used once legacy UI goes | Restructure into feature assemblies; delete dead and parked code |
 | Runtime scripts that ship | 218 files, about 39k lines | about 32k after the legacy UI (6.9k lines) is removed | Legacy UI still ships: extract its last duties, then delete |
 | Editor scripts | 75 files, 27.5k lines (37% of all code) | builders still needed to regenerate content | Consolidate about 30 one-off builders; delete the ones whose output is final |
-| Parked rework `Assets/Cosmic` | 292 files, 70.6 MB, 12.7k lines | none (zero reachable, gated by `COSMIC_REWORK`) | Harvest the good ideas, then delete |
+| Parked rework `Assets/Cosmic` | 292 files, 70.6 MB, 12.6k lines | none (zero reachable, gated by `COSMIC_REWORK`) | Harvest the good ideas, then delete |
 | Tests and CI | Test Framework installed, zero tests, no CI | the rework cannot be done safely without them | Build a safety net first (Roadmap R1) |
 | Device evidence | no measured frame rate, empty `docs/release/runs/` | every claim about Quest needs a device run | Measure first (Roadmap R2) |
 | Docs | 133 files, 116 MB (`BACKLOG.md` 414 KB) | about 15 living documents | Consolidate; move design dumps out |
@@ -62,7 +62,7 @@ GalaxyExplorer/                                    2.1 GB working tree, 1.1 GB .
     ├── scripts/ (263 files)                       → all R/M: becomes Assets/_Project/<Feature>/Runtime
     │   ├── (root, 100 .cs, 11.3k lines)           R  inherited core: 86 attached, 9 code-live, 5 dead
     │   │     dead: ForceTractorShaderTester, VisualProjector, GEGameObjectExtensions, LegalNotices*(after About port)
-    │   │     MouseInputEventRouter (empty, on 16 prefabs)  G  strip from prefabs (CS-369), delete
+    │   │     MouseInputEventRouter (empty; CS-369: 18 components on 15 prefabs)  G  strip from prefabs, delete
     │   ├── XR/ (23, 3.9k)                         M  → Input + Interaction (GEPointer layer, desktop trio, PressEdge)
     │   ├── experience/ (53, 15.4k)                R  → Places, Content, Environment, UI; legacy dock classes G
     │   │     ExperienceDirector 1,153 lines · DockController 1,125 · growing back after splits
@@ -74,7 +74,7 @@ GalaxyExplorer/                                    2.1 GB working tree, 1.1 GB .
     │   ├── being/Host.cs                          M  → Guide adapter
     │   └── Editor/ (43, 17.7k)                    R  ~30 builders: consolidate or retire after final bake
     ├── Being/ (Cosmic.Companion, 12 .cs)          R  → Guide (Realtime 2.x, tokens, tools, barge-in)
-    ├── Cosmic/ (292 files, 70.6 MB, gated)        G  harvest rules/patterns, then delete
+    ├── Cosmic/ (292 files, 70.6 MB, 12.6k lines, gated)  G  harvest rules/patterns, then delete
     ├── build_scripts/Editor/ (6)                  M  → Platform/Editor (Quest3ProjectSetup stays the single source of player settings)
     ├── prefabs/ (84)                              R  legacy UI prefabs G; poi_* K; generated_bodies/ (7) X
     ├── data/ (103, 153 MB)                        M  → Data/ ; 7 unsuffixed nebula volumes (44 MB) X
@@ -97,7 +97,7 @@ GalaxyExplorer/                                    2.1 GB working tree, 1.1 GB .
     ├── TextMesh Pro/ · XR/ · XRI/ · Resources/    K  Unity-managed
     ├── _sources/CREDITS.md                        K
     ├── 3DTile.glb (2.3 MB, unreferenced)          X
-    └── csc.rsp (-nowarn:064971, likely malformed) R
+    └── csc.rsp (-nowarn:0649, global suppression)  K  review whether the suppression is still wanted
 ```
 
 ## 3. Code today: how it is wired

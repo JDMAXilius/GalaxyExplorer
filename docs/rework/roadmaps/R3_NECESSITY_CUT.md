@@ -12,29 +12,33 @@ before the code that still depends on it is gone.
 | Exit gate | none of its own; contributes to G7 |
 
 **Safety rule for every deletion ticket:** (1) tag `archive/pre-rework` once before the first deletion; (2) attach the
-`asset_graph.py` report showing zero reachable dependants; (3) terminal opens every build scene and runs the acceptance walk
-(FX-QA-04) before the commit lands; (4) one commit per group so any group can be reverted alone.
+`asset_graph.py` report showing zero reachable dependants; (3) grep the codebase (Editor code included) for every deleted type
+name and file name: the GUID graph cannot see C# type references, `AddComponent<T>`, `Shader.Find` or `Resources.Load` strings;
+(4) the terminal compiles (`unity recompile` exit 0), opens every build scene **additively or after saving, never Single mode on a
+dirty scene**, and runs the acceptance walk (FX-QA-04) — until R1-P2 exists, the existing `AppCheck` (UI 2.0 off) plus
+`Ui2SelfCheck` stand in; (5) one commit per group so any group can be reverted alone.
 
 ## Phases
 
 | Phase | Name | Track | Size | Depends on |
 |---|---|---|---|---|
 | P1 | Tier A: zero-build-impact deletions | CC + TERM verify | M | R1-P1-04 |
-| P2 | Docs and process consolidation | CC | M | — |
+| P2 | Docs and process consolidation | CC | M | — (P2-04 waits for P4) |
 | P3 | Import settings | TERM + CC tooling | M | R2-P1 |
 | P4 | Repository storage decision | OWNER | S | — |
-| P5 | Tier B: legacy UI and HoloLens leftovers | CC + TERM verify | M | G5 (R4-P3) |
+| P5 | Tier B: legacy UI and HoloLens leftovers | CC + TERM verify | M | G5 (R4-P3), R4-P3-05 (licence page moved) |
 | P6 | Tier C: parked rework and replaced third-party | CC + TERM verify | M | R4-P5 |
 
-### P1 · Tier A (≈ 380 MB, zero reachable dependants)
+### P1 · Tier A (≈ 310 MB inside `Assets/` + 18.9 MB `Documentation/`, zero reachable dependants)
+`Assets/Cosmic` (70.6 MB) is Tier C (P6), not Tier A.
 | Ticket | Delete | Size | Reason |
 |---|---|---|---|
 | R3-P1-01 | `models/*.fbm/` (5 folders) | 76 MB | FBX texture extractions, unreferenced |
 | R3-P1-02 | `Textures/uranus_normal`, `uranus_diffuse_specular`, `jupiter_diffuse_specular`, `jupiter_normal` + `materials/uranus_material`, `jupiter_material` | 120 MB | only dead materials reference them |
 | R3-P1-03 | `data/nebula_volumes/nebula_volume_{orion,pillars,trumpler14,homunculus,helix,ngc1501,crab}.asset` + 7 materials | 44 MB | superseded bake (builder writes `_stars/_clouds/_dust`) |
-| R3-P1-04 | duplicates: `general_normal_texture.tga`, duplicated `.fbm` jpgs, 8 duplicated design PNGs | 27.5 MB | byte-identical copies |
+| R3-P1-04 | duplicates: `general_normal_texture.tga`, 8 duplicated design PNGs (the `.fbm` copies go with R3-P1-01) | ~24 MB | byte-identical copies |
 | R3-P1-05 | nebula card system: `shaders/nebula_card_shader` + 28 materials | small | unreachable |
-| R3-P1-06 | 15 dev/prototype scenes (`development_scenes`, `nebula_scenes`, `working_scenes`, `onboarding_sprites_scene`, `projector_poi_prototype`) + scripts attached only there (`ForceTractorShaderTester`, `VisualProjector`, `Bloom`, `FreeLook`, `NebulaScenePanel`, `NebulaSky`) | small | not in build; history keeps them |
+| R3-P1-06 | 15 dev/prototype scenes (`development_scenes`, `nebula_scenes`, `working_scenes`, `onboarding_sprites_scene`, `projector_poi_prototype`) + scripts attached only there (`ForceTractorShaderTester`, `VisualProjector`, `Bloom`, `FreeLook`, `NebulaScenePanel`, `NebulaSky`) **+ `Editor/NebulaSceneBuilder.cs`**, which adds those components by type (it would no longer compile); drop `bloom_shader` from GraphicsSettings' always-included list | small | not in build; history keeps them |
 | R3-P1-07 | `prefabs/generated_bodies/*`, `Assets/3DTile.glb`, 9 HoloLens-era FBX, 12 POI magic-window / text-card materials, holographic button materials | ~3 MB | unreachable |
 | R3-P1-08 | unreachable VO and transition clips (`vo_intro_09_hololens_*`, `vo_intro_09_vr`, `vo_intro_10`, `ui_transition_to_galaxy_moving*`, `ambience_earth_close_up`) | 14.8 MB | unreachable |
 | R3-P1-09 | 5 Segoe UI SDF weights + `selawkl` | 3.3 MB | unreachable; Segoe is a licence problem |
@@ -63,6 +67,8 @@ before the code that still depends on it is gone.
   re-export VO sources from 32-bit float to 16-bit.
 - **R3-P3-04** Models: read/write off, mesh compression where safe, no embedded materials.
 - **R3-P3-05** An EditMode test that fails on a texture without an Android override or a music clip not Streaming.
+- **Exit (all tiers):** `asset_graph.py` reports zero unreachable first-party files outside `Authoring/`; FX-QA-04 green after each
+  tier; APK size recorded in the run file.
 
 ### P4 · Repository storage (owner decision)
 Options: (a) Git LFS for new binaries from now on (no history rewrite); (b) source art > 2048 px kept outside the repo (art store)

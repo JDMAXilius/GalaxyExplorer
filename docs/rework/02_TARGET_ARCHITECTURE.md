@@ -41,7 +41,7 @@ GalaxyExplorer/  (repo; renamed when the product name is final, R9)
 │   ├── skill-intake/                 how any outside skill/tool is reviewed, pinned and credited
 │   ├── birp-openxr-guardrails/       stack rules: BiRP, OpenXR without Meta SDK, Input System only, SPI stereo
 │   ├── unity-verification-ladder/    compile → play → probe → capture → device, with the Unity CLI
-│   ├── stereo-shader-check/          macro rules, DrawProcedural instancing, per-eye capture recipe
+│   ├── stereo-shader-check/          macro rules, DrawProcedural instancing (after the BiRP multiplier measurement), one-eye-at-a-time device check
 │   ├── quest-device-run/             metavr recipes: install, launch, logcat, screenshot, perf capture, run sheet
 │   ├── quest-perf-budget/            budgets, Perfetto reading, charging-boost and passthrough level caveats
 │   ├── xr-ui-stack/                  UIStack layers, presenters, spatial sizing rules
@@ -132,6 +132,9 @@ graph TD
   Platform --> Core
 ```
 
+- The diagram shows the main edges; asmdef references are not transitive, so the actual rule is: **an assembly may reference any
+  assembly in a lower layer, never one in the same or a higher layer** (layers top to bottom: App · UI, Guide · Places ·
+  Interaction, Content, Environment · Input, Simulation, Audio, Rendering · Platform · Core). FX-ARC-04 checks that rule.
 - `Cosmic.Guide` depends only on `Core`: it drives the app through `IAppCommands` (go to place, focus body, set time, toggle
   labels) and reads `IAppContext` (current place, selected body, sim time), both declared in `Core` and implemented in `App`.
   This replaces today's `IHost` with the same intent and a tested contract.
@@ -145,10 +148,11 @@ graph TD
 
 - `Boot.unity` (build index 0) holds one `AppRoot` that creates the services and the `AppStateMachine`, then loads `Core.unity`
   additively (camera rig, XR origin, UI root, audio) and the Intro.
-- **Recommendation: VContainer (MIT)** as the composition root. It supports parent scopes for additively loaded scenes
-  (`LifetimeScope.EnqueueParent`), allocates nothing on resolve and works under IL2CPP with a `link.xml`. Gate: an R4-P1 spike
-  proves it on the Quest build; the fallback is a hand-written composition root with constructor injection (same structure,
-  no library).
+- **Recommendation: a hand-written composition root** (about 200 lines: `AppRoot` constructs plain C# services with constructor
+  injection and hands them to scene components through one `Initialize(...)` call per component). It is the "less is more"
+  option: no library, nothing hidden, easy for agents to follow. **VContainer (MIT)** is the alternative if the wiring grows past
+  what one file can hold; it supports parent scopes for additive scenes (`LifetimeScope.EnqueueParent`), but its IL2CPP/Quest
+  behaviour (code stripping, `link.xml`) is unverified for this project and would need a spike.
 - Plain C# services (no MonoBehaviour) wherever no scene object is needed: `SimClock`, `PlaceCatalog`, `SettingsStore`,
   `GuideSession`, `AudioService`, `SelectionModel`. MonoBehaviours receive services through injection, never by looking them up.
 
@@ -160,15 +164,20 @@ stateDiagram-v2
   Boot --> Intro : services ready
   Boot --> Explore : quick-start (desktop dev / returning user)
   Intro --> Explore : Earth placed + first place loaded
+  Intro --> Explore : intro failure or timeout (notice, fall back to the galaxy)
   Explore --> Transition : go to place
   Transition --> Explore : place framed
+  Transition --> Explore : failure or timeout (notice shown, previous place kept)
   Explore --> Paused : palm pause / headset off / app focus lost
+  Intro --> Paused : headset off / focus lost
+  Transition --> Paused : headset off / focus lost (load continues)
   Paused --> Explore : resume
-  Transition --> Explore : failure (notice shown, previous place kept)
+  Paused --> Intro : resume during intro
 ```
 
-Every state change raises `AppStateChanged`; UI, audio, guide and input listen. A failed transition can never leave the app
-in a state where nothing responds (today's `IntroRunning` stall).
+Every state change raises `AppStateChanged`; UI, audio, guide and input listen. Every state that waits on something (Intro,
+Transition) has a failure and a timeout edge, so the app can never stay in a state where nothing responds (today's
+`IntroRunning` stall).
 
 ### 4.3 Core services and their events
 
@@ -193,8 +202,10 @@ New: an `InputModeService` that owns the active action maps per UI layer (Unity'
 ### 4.5 Rendering rules
 
 Built-in RP until the R8 gate decides otherwise. Every shader: stereo macros, no geometry shaders, shader model ≤ 4.5.
-Every `DrawProcedural`/`DrawMeshInstanced` path: `SetInstanceMultiplier` (or the equivalent) for Single Pass Instanced.
-A static check in `tools/checks` fails the build on a shader without macros.
+Every `DrawProcedural`/`DrawMeshInstanced` path: correct instancing for Single Pass Instanced — whether BiRP already applies the
+multiplier is measured first (the open [TERM] row next to CS-118); adding `SetInstanceMultiplier` blindly could double the
+instance count. A static check in `tools/checks` fails the build on a shader without macros and only warns on draw-call sites
+until that measurement exists.
 
 ### 4.6 Content pipeline
 
@@ -224,7 +235,7 @@ A static check in `tools/checks` fails the build on a shader without macros.
 | Skills | 9 project skills in `.agents/skills` (§2), portable frontmatter, version-stamped (`compatibility: Unity 6000.6.0f1, OpenXR 1.18, XRI 3.6`) |
 | Permissions | `.claude/settings.json`: deny `git push --force`, deny edits to `ProjectSettings/` outside `Quest3ProjectSetup` tickets, ask for device-mutating metavr commands, allow read-only metavr and docs tools |
 | Hooks | `PreToolUse` on Edit/Write of `.cs`: block `UnityEngine.Input`, `GetInstanceID`, `CompilePlayerScripts`; `PreToolUse` on `Agent` with `unity-editor`: take a lock; `SubagentStop`: release; `SessionStart`: clear stale locks |
-| Editor bridge | Unity CLI 1.3.x + `com.unity.pipeline` (shell commands preferred over MCP); `tools/unity/` wrappers |
+| Editor bridge | Unity CLI 1.3.x + `com.unity.pipeline` (shell commands preferred over MCP; `unity command test run` against the open editor, `unity test` only in CI); `tools/unity/` wrappers |
 | Device bridge | `metavr` 1.11.0 pinned, terminal session only, through `quest-operator` |
 | Checks | `tools/checks/` runnable in the cloud session: banned APIs, stereo macros, Find* budget, asset graph, docs links |
 | CI | GitHub Actions: static checks always; GameCI tests and Android build once a Unity licence secret exists |
@@ -255,5 +266,9 @@ A static check in `tools/checks` fails the build on a shader without macros.
 | `Cosmic/*` | — | harvest (RULES.md principles, Verify walk ideas), then delete |
 | `tools/mcp/*` | `tools/unity/*` | rewrite on Unity CLI |
 
-Moves are done with `.meta` files alongside (GUIDs preserved), so scene and prefab references survive. The terminal session
-validates each move wave in the editor (compile, open every build scene, run the acceptance walk).
+Moves are done with `.meta` files alongside (GUIDs preserved), so script and asset references survive. **Verify, do not
+assume:** serialized UnityEvents store assembly-qualified type names (e.g. `prefabs/menu_managers.prefab` holds
+`m_TargetAssemblyTypeName: DesktopMenuManager, Assembly-CSharp` four times) and break when a type leaves `Assembly-CSharp`;
+each move wave includes a YAML scan for `, Assembly-CSharp` and a fix-up. About 201 hard-coded `"Assets/…"` paths in 49 editor
+files also need updating with the asset moves (R4-P6). The terminal session validates each move wave in the editor (compile,
+open every build scene additively, run the acceptance walk).
