@@ -5,8 +5,8 @@ The shipping Android build renders Single Pass Instanced. A vertex program witho
 one eye only, and a Link session (multi-pass) never shows the defect, so this has to be caught statically.
 
 Hard failures, per first-party .shader:
-  stereo-macros   has `#pragma vertex` but lacks UNITY_VERTEX_OUTPUT_STEREO, or lacks both UNITY_SETUP_INSTANCE_ID
-                  and UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO. The shader file and every project .cginc/.hlsl it
+  stereo-macros   has `#pragma vertex` but lacks UNITY_VERTEX_OUTPUT_STEREO, UNITY_SETUP_INSTANCE_ID or
+                  UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO (all three are needed). The shader file and every project .cginc/.hlsl it
                   #includes (recursively) count; built-in includes such as UnityCG.cginc are not followed.
   geometry        `#pragma geometry` or `#pragma require geometry` (no geometry stage under Android multiview).
   tessellation    `#pragma hull` / `#pragma domain` / `#pragma require tessellation` (needs target 4.6+).
@@ -62,7 +62,8 @@ RX_TESS = re.compile(r"^\s*#\s*pragma\s+(?:hull|domain)\s+\w+|^\s*#\s*pragma\s+r
 RX_TARGET = re.compile(r"^\s*#\s*pragma\s+target\s+(\S+)", re.M)
 RX_INCLUDE = re.compile(r'^\s*#\s*include(?:_with_pragmas)?\s+"([^"]+)"', re.M)
 RX_OUT_STEREO = re.compile(r"\bUNITY_VERTEX_OUTPUT_STEREO\b")
-RX_SETUP = re.compile(r"\b(?:UNITY_SETUP_INSTANCE_ID|UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO)\b")
+RX_SETUP = re.compile(r"\bUNITY_SETUP_INSTANCE_ID\b")
+RX_INIT = re.compile(r"\bUNITY_INITIALIZE_VERTEX_OUTPUT_STEREO\b")
 
 RX_DRAW = re.compile(
     r"\b(DrawProcedural|DrawProceduralIndirect|DrawProceduralNow|DrawMeshInstanced|DrawMeshInstancedIndirect|"
@@ -120,8 +121,12 @@ def check_shader(rel, text, resolve):
         missing = []
         if not RX_OUT_STEREO.search(combined):
             missing.append("UNITY_VERTEX_OUTPUT_STEREO")
+        # Both are needed: SETUP selects the eye's matrices, INITIALIZE writes the target eye slice. With SETUP alone both
+        # eyes draw into one slice.
         if not RX_SETUP.search(combined):
-            missing.append("UNITY_SETUP_INSTANCE_ID (or UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO)")
+            missing.append("UNITY_SETUP_INSTANCE_ID")
+        if not RX_INIT.search(combined):
+            missing.append("UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO")
         if missing:
             problems.append(("stereo-macros", "vertex program without " + " and ".join(missing)))
         if len(units) > 1:
@@ -273,7 +278,10 @@ SURFACE = """Shader "Test/Surf" { SubShader { CGPROGRAM
     ENDCG } }
 """
 VIA_INCLUDE = NO_MACROS.replace('#include "UnityCG.cginc"', '#include "UnityCG.cginc"\n    #include "cginc/Stereo.cginc"')
-STEREO_CGINC = "#define V2F_STEREO UNITY_VERTEX_OUTPUT_STEREO\n#define SETUP(v,o) UNITY_SETUP_INSTANCE_ID(v)\n"
+STEREO_CGINC = ("#define V2F_STEREO UNITY_VERTEX_OUTPUT_STEREO\n"
+                "#define SETUP(v,o) UNITY_SETUP_INSTANCE_ID(v); UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o)\n")
+SETUP_ONLY = GOOD_SHADER.replace(" UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);", "")
+INIT_ONLY = GOOD_SHADER.replace(" UNITY_SETUP_INSTANCE_ID(v);", "")
 GEOM_VIA_INCLUDE = GOOD_SHADER.replace('#include "UnityCG.cginc"', '#include "UnityCG.cginc"\n    #include "Geo.cginc"')
 GEO_CGINC = "#pragma geometry geom\n"
 
@@ -295,6 +303,8 @@ def self_test():
         ("surface shader", SURFACE, set()),
         ("macros via project include", VIA_INCLUDE, set()),
         ("geometry via project include", GEOM_VIA_INCLUDE, {"geometry"}),
+        ("setup without initialize", SETUP_ONLY, {"stereo-macros"}),
+        ("initialize without setup", INIT_ONLY, {"stereo-macros"}),
     ]
     ok = True
     for name, src, expect in cases:

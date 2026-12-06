@@ -117,3 +117,6 @@ snap turn by default (30-45°), teleport available, smooth movement optional wit
 | Show, not tell | gesture animation or demo | Meta MR guideline | code / capture |
 | Colour | never the only signal | spec §8 | code |
 | Settings | text size, captions, seated, reduced motion, mic, volume present and persisted | spec §4, §8 | desktop |
+
+---
+*Modified from meta-quest/agentic-tools (Apache-2.0) for Cosmic Simulation XR, 6 Dec 2026; see ../LICENSE-APACHE-2.0.txt.*

@@ -38,7 +38,9 @@
       "mcp__metavr__app",
       "mcp__metavr__files",
       "mcp__metavr__device",
-      "Edit(./ProjectSettings/**)"
+      "Edit(./ProjectSettings/**)",
+      "Bash(metavr log -c*)",
+      "Bash(metavr log --clear*)"
     ],
     "deny": [
       "Bash(git push --force*)",
@@ -49,7 +51,11 @@
       "Edit(./Assets/Being/Data/being_keys.asset)",
       "Read(./Builds/**)",
       "Edit(./Builds/**)",
-      "Edit(./.utmp/**)"
+      "Edit(./.utmp/**)",
+      "Bash(metavr mcp install*)",
+      "Bash(metavr skills*)",
+      "Read(./.env)",
+      "Edit(./.env)"
     ]
   },
   "hooks": {
@@ -65,7 +71,7 @@
         ]
       },
       {
-        "matcher": "Bash",
+        "matcher": "Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
@@ -75,7 +81,7 @@
         ]
       },
       {
-        "matcher": "Agent",
+        "matcher": "Agent|Task",
         "hooks": [
           {
             "type": "command",
@@ -99,11 +105,35 @@
     ],
     "SessionStart": [
       {
-        "matcher": "startup|clear",
+        "matcher": "startup|resume|clear",
         "hooks": [
           {
             "type": "command",
             "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.mjs\" session-start",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.mjs\" editor-unlock-if-editor",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "PermissionDenied": [
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.mjs\" editor-unlock-if-editor",
             "timeout": 20
           }
         ]

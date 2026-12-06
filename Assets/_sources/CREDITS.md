@@ -200,7 +200,7 @@ Milky Way and Galactic Center pictures (14 Oct 2026, replacing the rail-picture 
 ## Agent skills adapted from Meta's agentic-tools (6 Dec 2026, rework R0-P2-05, -06, -08)
 
 Project skills under `.agents/skills/` (mirrored byte for byte in `.claude/skills/`) that rewrite skills from
-[meta-quest/agentic-tools](https://github.com/meta-quest/agentic-tools) (Apache-2.0, © 2026 Meta Platforms, Inc.; the
+[meta-quest/agentic-tools](https://github.com/meta-quest/agentic-tools) (Apache-2.0, Copyright 2025 Meta Platforms, Inc. per its licence file; the
 repository has no NOTICE file). Rewritten in our own words for this project's stack (Unity 6000.6 Built-in RP, Unity
 OpenXR with the Meta OpenXR feature 2.6.1, no Meta XR Core SDK); no text copied verbatim. Each `SKILL.md` carries
 `license: Apache-2.0 (modified)` and an Attribution section. The sources were read on the `main` branch on 6 Dec 2026

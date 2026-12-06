@@ -150,7 +150,7 @@ For every changed or new `.shader` / `.cginc`, check each pass:
 
 ## The static check
 
-`tools/checks/stereo_macros.py` (rework R1-P1-02, being built under CS-393) fails on any `.shader` with a vertex stage
+`tools/checks/stereo_macros.py` (rework R1-P1-02, CS-393) fails on any `.shader` with a vertex stage
 that lacks `UNITY_VERTEX_OUTPUT_STEREO` or `UNITY_SETUP_INSTANCE_ID`, on `#pragma geometry`, and on `#pragma target`
 above 4.5. It lists C# `DrawProcedural*` / `DrawMeshInstanced*` sites as **warnings only** until the CS-118 [TERM]
 measurement settles the rule. Today it is expected to fail on exactly two files:

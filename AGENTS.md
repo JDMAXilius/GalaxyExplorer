@@ -8,6 +8,7 @@ directly). Keep critical rules at the top: after context compaction only the sta
 1. **Never write `UnityEngine.Input`** or legacy `Input.Get*` calls. Active Input Handling is Input System only (CS-354); the old
    API throws. Use the Input System (`Keyboard.current`, `Mouse.current`, actions).
 2. **Never call `PlayerBuildInterface.CompilePlayerScripts` through the editor relay** — it hard-crashes the editor (14 Oct 2026).
+   Check a player-only `#if` by reading it, or with a real build.
 3. **Never use `Object.GetInstanceID()`** (obsolete in 6000.6; the relay treats the warning as an error). Use `GetEntityId()`.
 4. **Never `EditorSceneManager.OpenScene` in Single mode** when a scene may be dirty (the modal blocks the relay). Use
    `OpenSceneMode.Additive` or save first.
@@ -17,8 +18,9 @@ directly). Keep critical rules at the top: after context compaction only the sta
 8. **Never ship an API key** in a build or in git (`Assets/Being/Data/being_keys.asset` is git-ignored; a build guard checks).
 9. **Never use the reference app's name, logo, artwork or text**; our name, copy and art only.
 10. **Never commit** `Builds/`, `.utmp/`, user settings, or runtime-leaked material values (revert `Assets/materials/` after Play).
-11. **Never install a third-party skill, plugin or MCP server live**: follow the skill-intake rule (D-017, proposed) — read at a
-    pinned commit, rewrite in our words, credit it. Exceptions: Meta `metavr` and Unity's own CLI tooling, pinned.
+11. **Never install a third-party skill, plugin or MCP server live**: follow the skill-intake rule (D-017 — proposed; the working
+    rule until the owner decides) — read at a pinned commit, rewrite in our words, credit it. Exceptions: Meta `metavr` and
+    Unity's own CLI tooling, pinned.
 12. **Never push to `main`** unless the owner asks. Never force-push.
 
 ## Always
@@ -29,13 +31,14 @@ directly). Keep critical rules at the top: after context compaction only the sta
 - Update the relevant doc in the same commit as any behaviour change (`docs/GDD.md` for behaviour, architecture docs for structure).
 - Reuse before sourcing before generating; log every downloaded/generated asset in `Assets/_sources/CREDITS.md`.
 - Run the `verifier` (or an equivalent adversarial review) over the combined diff before committing a wave.
-- Commit per task group with `<ID>: <title>` and a plain-language body.
+- Commit per task group with `<ID>: <title>` and a plain-language body, on the working branch (`quest3-port` in the terminal
+  session; the cloud session uses the branch it is given).
 - Change player identity and build settings in `Quest3ProjectSetup` (it rewrites player settings from its constants on every build).
 
 ## Project
 
 Unity 6000.6 (Built-in RP) mixed-reality app for Meta Quest 3 (hands, passthrough) with a desktop mouse mode. Forked from
-Microsoft's Galaxy Explorer (MIT). Mirrored on `main` at github.com/JDMAXilius/GalaxyExplorer.
+Microsoft's Galaxy Explorer (MIT). Branch `quest3-port`, mirrored on `main` at github.com/JDMAXilius/GalaxyExplorer.
 
 ## Read these first
 
@@ -53,7 +56,8 @@ Microsoft's Galaxy Explorer (MIT). Mirrored on `main` at github.com/JDMAXilius/G
 The two tracks are two sessions, and they hand work to each other as tickets in `docs/BACKLOG.md`.
 
 - **The terminal session owns the editor.** Everything through the editor bridge: running the builders, prefab and asset work,
-  play-mode runs, captures, APKs, the device. It writes **[CC]** tickets for anything that needs real code.
+  play-mode runs, captures, APKs, the device. It writes **[CC]** tickets for anything that needs real code and does not write
+  the framework itself.
 - **The cloud session owns the code.** Framework, architecture and C# under `Assets/scripts/` and `Assets/Cosmic/` (and
   `Assets/_Project/` once the rework creates it). It writes **[TERM]** tickets for anything that has to be built, run or seen.
 
@@ -82,8 +86,9 @@ add two hint cards (D-004); Phase 4 before Phase 5. Later decisions: `docs/decis
 - Runner limits: no `System.Reflection`, no asset delete/move (use project menu items + `EditorApplication.ExecuteMenuItem`);
   NOT-OK is reported on any logged warning even when the command succeeded; "Unity not detected" = domain reload, retry; `Image`
   resolves to `Unity.AI.Image` — write `UnityEngine.UI.Image`.
-- Startup log: after licensing, Unity moves its log to the project's `Logs/Editor.log`. A compile error at startup opens
-  **Safe Mode**, where the relay never comes up.
+- Startup log: after licensing, Unity moves its log to the project's `Logs/Editor.log`; `%LOCALAPPDATA%\Unity\Editor\Editor.log`
+  stops growing there, so it looks hung when it is importing. A compile error at startup opens **Safe Mode**, where the relay
+  never comes up.
 - **Entering Play: assign `EditorApplication.isPlaying = true`** and poll (it reads false on the same frame). `delayCall +=
   EnterPlaymode()` never fires through the relay. `tools/mcp/enter_play_mode.cs` does this correctly.
 - `PlayFromViewScene` quick-starts (skipping the intro) when exactly one *view* scene is open. If nothing in the app responds,
@@ -92,7 +97,8 @@ add two hint cards (D-004); Phase 4 before Phase 5. Later decisions: `docs/decis
   `KeyboardState(Key.X)`.
 - `Unity_Camera_Capture` only reliably captures the **scene view** (call it with `{}`); `GetEntityId()` returns a composite id it
   will not take. The relay refuses `ScreenCapture.CaptureScreenshot` ("User interactions are not supported"): frame the scene view
-  at the player's eye (`SceneView.pivot`/`rotation` from `Camera.main`) and capture that.
+  at the player's eye (`SceneView.pivot`/`rotation` from `Camera.main`) and capture that. The scene view does not use the game
+  camera's clear colour, so a passthrough build captures against the editor's light background, not black.
 
 ## Build
 
@@ -107,7 +113,8 @@ settings from its own constants. Stereo mode (confirmed 12 Sep 2026): Android is
   `DesktopMouseInput`, `XRInputRig`).
 - Force-pull: `Assets/scripts/solver_scripts/ForceSolver.cs` (Root → Dwell → Attraction → Free → Manipulation),
   `PlanetForceSolver`, `MoonForceSolver`.
-- Cards: `PlanetInfoCard` on every `poi_<body>_prefab`; UI 2.0 under `Assets/scripts/ui2/`; passthrough/VR
+- Cards: `PlanetInfoCard` on every `poi_<body>_prefab`; UI 2.0 under `Assets/scripts/ui2/`; desktop HUD `DesktopMenuManager`
+  (legacy); passthrough/VR
   `ExperienceModeManager`; audio `AudioService` + `VOManager`; the guide in `Assets/Being/` (`Cosmic.Companion`).
 - Body prefab pattern and moon pattern: Technical Overview §6.
 

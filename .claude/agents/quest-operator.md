@@ -32,5 +32,5 @@ Never mark a ticket done that the run did not prove; open a [CC] row for every d
 ## Recipes
 
 Use the exact commands recorded in the `quest-device-run` skill (`.agents/skills/quest-device-run/`, written in rework R0-P2)
-once it exists; until then, `metavr --help` and `metavr cli-help <command>` are the reference, and plain `adb` works for install,
+(its commands marked "verify" are not yet confirmed on this machine); `metavr --help` is the reference, and plain `adb` works for install,
 launch (`adb shell monkey -p <package> 1`), logcat (`adb logcat -s Unity`) and OVR Metrics.

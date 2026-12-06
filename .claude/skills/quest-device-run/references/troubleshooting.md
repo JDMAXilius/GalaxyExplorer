@@ -84,3 +84,6 @@ Hand over to `quest-perf-budget`. Before that, from logs only:
 
 - Never decided from a screenshot or from Link. Operator closes one eye at a time in every place (G1, N1). Report which
   place, which eye and what was missing, black, doubled or offset. Hand the shader question to `stereo-shader-check`.
+
+---
+*Modified from meta-quest/agentic-tools (Apache-2.0) for Cosmic Simulation XR, 6 Dec 2026; see ../LICENSE-APACHE-2.0.txt.*

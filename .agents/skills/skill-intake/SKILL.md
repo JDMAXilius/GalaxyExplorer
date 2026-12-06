@@ -67,7 +67,7 @@ nothing. They are **not** exempt from pinning or from reading what they install.
 | Unity CLI 1.3.x + `com.unity.pipeline` (terminal machine only, rework R0-P4) | Installed by the operator by hand; record `unity --version`; `unity pipeline install` (which also adds Unity's `unity-pipeline` skill) | `unity setup claude` (adds a plugin and a SessionStart hook to `~/.claude`); copying Unity Companion License skill text into `.agents/skills` |
 
 Device- or editor-touching MCP servers from these tools are registered in **local scope**, after a dry run:
-`metavr mcp install claude-code --dry-run` first, then `--execute --name metavr` only if the printed command is what
+agents may not run `metavr mcp install` (denied in settings); the owner registers the server by hand, `--dry-run` first, then `--execute --name metavr` only if the printed command is what
 was expected; otherwise `claude mcp add --scope local metavr -- <pinned metavr binary> mcp server --no-telemetry`.
 
 ## Procedure

@@ -3,8 +3,11 @@
 name: checks
 
 on:
+  # Push builds only the long-lived branches; other branches are checked through their pull request (no double runs).
   push:
+    branches: [main, quest3-port]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -14,11 +17,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 1
           lfs: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Static checks (self-tests, banned APIs, stereo macros, budgets, docs links, skills mirror, asset graph)

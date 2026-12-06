@@ -82,3 +82,6 @@ Copy from the line below.
 - [ ] app stopped · [ ] proximity restored (`automation_disable`) · [ ] charging boost prop cleared · [ ] `vrruntime reset`
   if used · [ ] OVR Metrics overlay off
 ~~~
+
+---
+*Modified from meta-quest/agentic-tools (Apache-2.0) for Cosmic Simulation XR, 6 Dec 2026; see ../LICENSE-APACHE-2.0.txt.*

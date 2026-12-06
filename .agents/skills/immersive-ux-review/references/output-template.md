@@ -28,3 +28,6 @@ a separate document unless the ticket asks for one).
 The examples in the table are illustrations of the format, not findings about the current app.
 
 Severity counts go in the first line of any summary message: `S1: 0 · S2: 2 · S3: 1 · S4: 0`.
+
+---
+*Modified from meta-quest/agentic-tools (Apache-2.0) for Cosmic Simulation XR, 6 Dec 2026; see ../LICENSE-APACHE-2.0.txt.*

@@ -60,3 +60,6 @@ a leak across additive scene loads.
 
 Re-run the place with the same protocol and compare: `metavr perf compare <before> <after>`. Report the number, not the
 intent.
+
+---
+*Modified from meta-quest/agentic-tools (Apache-2.0) for Cosmic Simulation XR, 6 Dec 2026; see ../LICENSE-APACHE-2.0.txt.*

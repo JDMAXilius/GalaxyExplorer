@@ -101,3 +101,6 @@ Over MCP (only if the terminal registered the server in local scope): `vr_docs_s
 - `metavr update` without the owner (and it only works for the native install; npm installs print a note and exit 0).
 - `metavr mcp install project` or any committed `.mcp.json` (cloud sessions would load it without asking).
 - Vendoring the metavr binary (Meta Platform Technologies SDK License, proprietary).
+
+---
+*Modified from meta-quest/agentic-tools (Apache-2.0) for Cosmic Simulation XR, 6 Dec 2026; see ../LICENSE-APACHE-2.0.txt.*

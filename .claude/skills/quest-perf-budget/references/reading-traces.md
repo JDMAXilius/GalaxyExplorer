@@ -122,3 +122,6 @@ CPU/GPU level held (expect ≤ 3/2 with passthrough), GPU frequency, battery tem
 - `VrApi` FPS lines may not exist for an OpenXR app; their absence is not a fault.
 - Thermal: `metavr adb logcat -t ThermalService -l W`; performance falling after about ten minutes is the classic sign.
 - GPU frequency now: `adb shell cat /sys/class/kgsl/kgsl-3d0/devfreq/cur_freq` (asks: `shell`).
+
+---
+*Modified from meta-quest/agentic-tools (Apache-2.0) for Cosmic Simulation XR, 6 Dec 2026; see ../LICENSE-APACHE-2.0.txt.*

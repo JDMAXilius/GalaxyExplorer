@@ -73,10 +73,11 @@ Order and parallelism: see `04_ORCHESTRATION.md` (waves W0-W7, gates G0-G8, crit
 | Date | Wave | Unreachable assets | Singletons | Runtime `Find*` | Tests | Device baseline | Notes |
 |---|---|---|---|---|---|---|---|
 | 2026-12-06 | — | 941 files / 379 MB | 18 | 77 | 0 | none | programme proposed (audit counts) |
-| 2026-12-06 | W0/W1 | 941 files (632 first-party, 354 MB) | 21 | 75 | 0 (6 check self-tests) | none | `tools/checks` measured; CS-388 voice fix, R0-P1, R0-P2, R1-P1 landed in code |
+| 2026-12-06 | W0/W1 | 941 files (632 first-party, 354 MB) | 21 | 75 | 0 (6 check self-tests) | none | `tools/checks` measured; CS-388 voice fix, R0-P1, R0-P2, R1-P1 landed in code on the owner's "continue" (6 Dec), ahead of a formal G0 (CS-390 still open) |
 
 ## 7. Urgent, independent of approval
 
 - **R6-P0 model id change** before 2027-01-20 (the serialized settings asset + a device check + an APK).
-- Nothing else in this programme changes code or project files until G0. W0's R0-P1 work is drafted as a proposal and lands
-  only after G0.
+- The owner's "continue" on 6 Dec 2026 started W0/W1 cloud work (CS-388, CS-391, CS-393, CS-394: rules, hooks, checks, skills —
+  tooling only, no product behaviour beyond the model id). Everything that restructures or deletes product code or assets still
+  waits for a formal G0 (CS-390) and its decisions.

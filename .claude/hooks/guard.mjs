@@ -4,15 +4,16 @@
 // Exit 2 blocks the tool call and shows stderr to Claude; exit 0 lets it through. Any internal error fails open (exit 0),
 // so a broken hook can never brick a session.
 
-import { readFileSync, mkdirSync, writeFileSync, rmSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync, mkdirSync, writeFileSync, rmSync, statSync, realpathSync, existsSync } from "node:fs";
+import { join, isAbsolute } from "node:path";
 import { execSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
 const mode = process.argv[2];
 const projectDir = process.env.CLAUDE_PROJECT_DIR || process.cwd();
 const lockDir = join(projectDir, ".claude", "locks", "unity-editor.lock");
-const staleLockMs = 12 * 60 * 60 * 1000;
+// unity-editor runs in the foreground and a run rarely lasts this long; an older lock is a leftover.
+const staleLockMs = 2 * 60 * 60 * 1000;
 
 function readInput() {
   try {
@@ -28,7 +29,8 @@ function block(message) {
   process.exit(2);
 }
 
-// Removes comments and string/char literals, keeping newlines so line numbers stay true.
+// Removes comments and string/char literals, keeping newlines so line numbers stay true. Code inside the braces of an
+// interpolated string ($"…{code}…") is kept, so a banned call cannot hide there.
 export function stripCSharp(src) {
   let out = "";
   let i = 0;
@@ -47,14 +49,32 @@ export function stripCSharp(src) {
       i += 2;
     } else if (c === '"' || ((c === "@" || c === "$") && (d === '"' || ((d === "@" || d === "$") && src[i + 2] === '"')))) {
       let verbatim = false;
+      let interpolated = false;
       while (src[i] !== '"') {
         if (src[i] === "@") verbatim = true;
+        if (src[i] === "$") interpolated = true;
         i++;
       }
       i++;
+      out += '"';
       while (i < n) {
         if (src[i] === "\n") out += "\n";
         if (!verbatim && src[i] === "\\") { i += 2; continue; }
+        if (interpolated && src[i] === "{") {
+          if (src[i + 1] === "{") { i += 2; continue; }
+          let depth = 1;
+          i++;
+          out += " ";
+          while (i < n && depth > 0) {
+            if (src[i] === "{") depth++;
+            else if (src[i] === "}") { depth--; if (depth === 0) break; }
+            out += src[i];
+            i++;
+          }
+          out += " ";
+          i++;
+          continue;
+        }
         if (src[i] === '"') {
           if (verbatim && src[i + 1] === '"') { i += 2; continue; }
           break;
@@ -62,7 +82,7 @@ export function stripCSharp(src) {
         i++;
       }
       i++;
-      out += '""';
+      out += '"';
     } else if (c === "'") {
       i++;
       while (i < n && src[i] !== "'" && src[i] !== "\n") { if (src[i] === "\\") i++; i++; }
@@ -76,11 +96,13 @@ export function stripCSharp(src) {
   return out;
 }
 
+// Same rule set as tools/checks/banned_api.py, so the hook and CI agree.
 const banned = [
-  { re: /\bUnityEngine\.Input\b/, why: "UnityEngine.Input throws: Active Input Handling is Input System only (CS-354). Use Keyboard.current / Mouse.current / input actions." },
-  { re: /(?<![\w.])Input\.(GetKey|GetKeyDown|GetKeyUp|GetAxis|GetAxisRaw|GetButton|GetButtonDown|GetButtonUp|GetMouseButton|GetMouseButtonDown|GetMouseButtonUp|mousePosition|mouseScrollDelta|touchCount|GetTouch|anyKey|anyKeyDown|inputString|acceleration)\b/, why: "Legacy Input.* throws: Active Input Handling is Input System only (CS-354)." },
+  { re: /\bUnityEngine\s*\.\s*Input\b(?!\w)/, why: "UnityEngine.Input throws: Active Input Handling is Input System only (CS-354). Use Keyboard.current / Mouse.current / input actions." },
+  { re: /(?<![\w.])Input\s*\.\s*[A-Za-z_]/, why: "The legacy Input class throws: Active Input Handling is Input System only (CS-354). Use the Input System." },
   { re: /\bGetInstanceID\s*\(/, why: "Object.GetInstanceID() is obsolete in 6000.6 and the relay treats the warning as an error. Use GetEntityId()." },
   { re: /\bCompilePlayerScripts\b/, why: "PlayerBuildInterface.CompilePlayerScripts hard-crashes the editor through the relay (14 Oct 2026). Check player-only code by reading it or with a real build." },
+  { re: /\b(?:SendMessage|BroadcastMessage|SendMessageUpwards)\s*\(/, why: "SendMessage-style calls are banned (string lookups, no compile-time check). Call the method directly or raise an event." },
 ];
 
 export function findBannedCSharp(text) {
@@ -94,54 +116,100 @@ export function findBannedCSharp(text) {
   return hits;
 }
 
+// The file as it would be after the edit, or null when that cannot be known (then the new text alone is checked).
+function afterEdit(path, ti) {
+  if (typeof ti.content === "string") return ti.content;
+  let text;
+  try { text = readFileSync(path, "utf8"); } catch { return null; }
+  const edits = Array.isArray(ti.edits) ? ti.edits : [ti];
+  for (const e of edits) {
+    if (!e || typeof e.old_string !== "string" || typeof e.new_string !== "string") return null;
+    if (!text.includes(e.old_string)) return null;
+    text = e.replace_all ? text.split(e.old_string).join(e.new_string) : text.replace(e.old_string, () => e.new_string);
+  }
+  return text;
+}
+
+function key(h) { return h.why + "\u0000" + h.code; }
+
 function csEdit(input) {
   const ti = input.tool_input || {};
-  const path = ti.file_path || ti.path || "";
-  if (!/\.cs$/i.test(path)) return;
-  const parts = [];
-  if (typeof ti.content === "string") parts.push(ti.content);
-  if (typeof ti.new_string === "string") parts.push(ti.new_string);
-  if (Array.isArray(ti.edits)) for (const e of ti.edits) if (e && typeof e.new_string === "string") parts.push(e.new_string);
-  const hits = parts.flatMap(findBannedCSharp);
-  if (hits.length) {
-    const first = hits[0];
-    block(`Blocked by project rule (AGENTS.md "Never"): ${first.why}\n  in ${path}: ${first.code}` +
-      (hits.length > 1 ? `\n  (+${hits.length - 1} more)` : ""));
+  const raw = ti.file_path || ti.path || "";
+  if (!/\.cs$/i.test(raw)) return;
+  const path = isAbsolute(raw) ? raw : join(projectDir, raw);
+  let fresh;
+  const after = afterEdit(path, ti);
+  if (after !== null) {
+    let before = "";
+    try { if (existsSync(path)) before = readFileSync(path, "utf8"); } catch { before = ""; }
+    // Only hits the edit introduces count, so an edit near an existing (allowlisted or commented) line is not blocked.
+    const old = new Map();
+    for (const h of findBannedCSharp(before)) old.set(key(h), (old.get(key(h)) || 0) + 1);
+    fresh = [];
+    for (const h of findBannedCSharp(after)) {
+      const k = key(h);
+      if (old.get(k)) old.set(k, old.get(k) - 1); else fresh.push(h);
+    }
+  } else {
+    const parts = [];
+    if (typeof ti.new_string === "string") parts.push(ti.new_string);
+    if (Array.isArray(ti.edits)) for (const e of ti.edits) if (e && typeof e.new_string === "string") parts.push(e.new_string);
+    fresh = parts.flatMap(findBannedCSharp);
+  }
+  if (fresh.length) {
+    const first = fresh[0];
+    block(`Blocked by project rule (AGENTS.md "Never"): ${first.why}\n  in ${raw}: ${first.code}` +
+      (fresh.length > 1 ? `\n  (+${fresh.length - 1} more)` : ""));
   }
 }
 
-// npx -y <pkg> must name a version: <pkg>@<version> or @scope/name@<version>. Only an npx in command position counts
-// (start of the command or after ; & | ( or a newline), so a commit message that mentions "npx -y" is not mistaken for one.
+// Text that is data, not commands: heredoc bodies and the message of git commit -m/--message.
+export function commandText(command) {
+  let text = command.replace(/<<-?\s*(['"]?)(\w+)\1[^\n]*\n[\s\S]*?\n\s*\2\s*(?=\n|$)/g, "<<HEREDOC");
+  text = text.replace(/(\s(?:-m|--message)(?:=|\s+))("(?:[^"\\]|\\.)*"|'[^']*')/g, '$1""');
+  return text;
+}
+
+// npx -y <pkg> must name a version: <pkg>@<version> or @scope/name@<version>; @latest/@next are not versions. Only an npx
+// in command position counts (start, after ; & | ( or a newline, or at the start of a quoted bash -c / -Command string).
 export function unpinnedNpx(command) {
-  const re = /(?:^|[;&|(\n])\s*(?:sudo\s+|env\s+(?:\w+=\S+\s+)*)?npx\s+((?:-{1,2}[\w-]+(?:=\S+)?\s+)*)(\S+)/g;
+  const text = commandText(command);
+  const re = /(?:^|[;&|(\n"'`])\s*(?:sudo\s+|env\s+(?:\w+=\S+\s+)*)?npx\s+((?:-{1,2}[\w-]+(?:=\S+)?\s+)*)([^\s"'`;&|)]+)/g;
   let m;
-  while ((m = re.exec(command)) !== null) {
+  while ((m = re.exec(text)) !== null) {
     const flags = m[1] || "";
     if (!/(^|\s)(-y|--yes)(\s|$)/.test(flags)) continue;
     const pkg = m[2];
     const at = pkg.startsWith("@") ? pkg.indexOf("@", 1) : pkg.indexOf("@");
     if (at <= 0) return pkg;
+    const version = pkg.slice(at + 1);
+    if (!version || /^(latest|next|canary|beta|alpha|\*)$/i.test(version)) return pkg;
   }
   return null;
+}
+
+function stagedFiles(command) {
+  const lines = (cmd) => execSync(cmd, { cwd: projectDir, encoding: "utf8" }).split("\n").filter(Boolean);
+  let files = lines("git diff --cached --name-only");
+  // commit -a / --all also commits tracked changes that are not staged yet.
+  if (/\bcommit\b[^\n]*\s(-a|--all|-[a-zA-Z]*a[a-zA-Z]*)\b/.test(command)) files = files.concat(lines("git diff --name-only"));
+  return files;
 }
 
 function bash(input) {
   const command = (input.tool_input && input.tool_input.command) || "";
   const pkg = unpinnedNpx(command);
   if (pkg) {
-    block(`Blocked: "npx -y ${pkg}" runs whatever version is latest. Pin it (${pkg}@<version>) — skill-intake rule D-017.`);
+    block(`Blocked: "npx -y ${pkg}" runs whatever version is newest. Pin an exact version (name@1.2.3) — skill-intake rule D-017.`);
   }
-  if (/\bgit\s+commit\b/.test(command)) {
-    let staged = [];
-    try {
-      staged = execSync("git diff --cached --name-only", { cwd: projectDir, encoding: "utf8" }).split("\n").filter(Boolean);
-    } catch {
-      return;
-    }
+  if (/\bgit\b(?:\s+-C\s+\S+|\s+-c\s+\S+)*\s+commit\b/.test(commandText(command))) {
+    let staged;
+    try { staged = stagedFiles(command); } catch { return; }
     const forbidden = staged.filter(p =>
-      p.startsWith("Builds/") || p.startsWith(".utmp/") || /(^|\/)UserSettings(\/|\.meta$)/.test(p) || /being_keys\.asset/.test(p));
+      p.startsWith("Builds/") || p.startsWith(".utmp/") || /(^|\/)UserSettings(\/|\.meta$)/.test(p) ||
+      /being_keys\.asset/.test(p) || /(^|\/)\.env$/.test(p));
     if (forbidden.length) {
-      block(`Blocked: these must never be committed (AGENTS.md "Never" 8 and 10):\n  ${forbidden.join("\n  ")}`);
+      block(`Blocked: these must never be committed (AGENTS.md "Never" 8 and 10):\n  ${[...new Set(forbidden)].join("\n  ")}`);
     }
     const code = staged.some(p => /^Assets\/.*\.cs$/.test(p));
     const docs = staged.some(p => p.startsWith("docs/") || p === "AGENTS.md" || p === "CLAUDE.md");
@@ -156,9 +224,12 @@ function bash(input) {
   }
 }
 
+function isEditorAgent(input) {
+  return (input.tool_input && input.tool_input.subagent_type) === "unity-editor";
+}
+
 function editorLock(input) {
-  const type = input.tool_input && input.tool_input.subagent_type;
-  if (type !== "unity-editor") return;
+  if (!isEditorAgent(input)) return;
   try {
     mkdirSync(join(projectDir, ".claude", "locks"), { recursive: true });
     mkdirSync(lockDir);
@@ -180,9 +251,18 @@ function editorUnlock() {
   rmSync(lockDir, { recursive: true, force: true });
 }
 
-// Runs only when invoked as a hook, so the checks above can be imported by tests without reading stdin.
-const invokedDirectly = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
-if (invokedDirectly) {
+// Runs only when invoked as a hook, so the checks above can be imported by tests without reading stdin. realpath, because
+// import.meta.url is the resolved path: through a symlink, junction or subst drive a plain comparison would never match and
+// every hook would silently do nothing.
+function invokedDirectly() {
+  try {
+    return !!process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href;
+  } catch {
+    return true;
+  }
+}
+
+if (invokedDirectly()) {
   try {
     if (mode === "session-start") {
       editorUnlock();
@@ -194,6 +274,7 @@ if (invokedDirectly) {
     else if (mode === "bash") bash(input);
     else if (mode === "editor-lock") editorLock(input);
     else if (mode === "editor-unlock") editorUnlock();
+    else if (mode === "editor-unlock-if-editor") { if (isEditorAgent(input)) editorUnlock(); }
     process.exit(0);
   } catch {
     process.exit(0);

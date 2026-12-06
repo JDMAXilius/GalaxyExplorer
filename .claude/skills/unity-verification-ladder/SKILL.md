@@ -59,8 +59,8 @@ Full commands, flags and failure modes for each rung: [references/rung-commands.
 
 ### Rung 1 · Static checks (cloud can climb)
 
-- `python3 -I tools/checks/run_all.py` from the repo root. `tools/checks/` is being built by R1-P1 (CS-393); if
-  `run_all.py` is not there yet, say so in the report and run the interim checks: the grep in
+- `python3 -I tools/checks/run_all.py` from the repo root. (R1-P1, CS-393; 12 checks incl. self-tests). If it cannot
+  run (no Python), say so in the report and run the interim checks: the grep in
   `birp-openxr-guardrails` ("Hard bans at a glance") over the touched files, and
   `diff -r .agents/skills .claude/skills` for skill changes.
 - Rung 1 also covers *reading*: re-read the diff as a compiler would (types, `using`s, `#if` symbols such as
