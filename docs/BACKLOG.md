@@ -2117,6 +2117,6 @@ are mapped, not duplicated (`04_ORCHESTRATION.md` §6).
 
 | ID | Track | Ticket | Depends | Status |
 |---|---|---|---|---|
-| CS-388 | CC | R6-P0-01 — Voice model off `gpt-realtime` before OpenAI's announced 2027-01-20 shutdown: change `model` in `Assets/Being/Data/being_settings.asset` (the serialized value wins) and the default in `BeingSettings.cs` to `gpt-realtime-2.1-mini` (`gpt-realtime-2.1` selectable). Acceptance: FX-VO-00 | — | todo (owner to confirm the model choice) |
+| CS-388 | CC | R6-P0-01 — Voice model off `gpt-realtime` before OpenAI's announced 2027-01-20 shutdown: change `model` in `Assets/Being/Data/being_settings.asset` (the serialized value wins) and the default in `BeingSettings.cs` to `gpt-realtime-2.1-mini` (`gpt-realtime-2.1` selectable). Acceptance: FX-VO-00 | — | done in code (6 Dec, cloud): `being_settings.asset` and the `BeingSettings` default now name `gpt-realtime-2.1-mini`; `SYSTEM_OVERVIEW.md` updated. The session code needs no other change (GA format, no reasoning-only fields). Not verified: a live session; CS-389 checks it. Switch to `gpt-realtime-2.1` in the asset if the mini model answers poorly |
 | CS-389 | TERM | R6-P0-02 — Verify CS-388 on desktop and Quest (greeting, one round trip, `Mic:` log lines) and build an APK before 2027-01-20 | CS-388 | todo |
 | CS-390 | OWNER | G0 — Approve the rework programme and the decisions in `docs/rework/00_README.md` §5 | — | todo |

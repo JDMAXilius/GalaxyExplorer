@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2fc48b72192d4454fb16ca74293299e1, type: 3}
   m_Name: being_settings
   m_EditorClassIdentifier: Cosmic.Companion::Cosmic.Companion.BeingSettings
-  model: gpt-realtime
+  model: gpt-realtime-2.1-mini
   voice: marin
   transcriptionModel: gpt-4o-transcribe
   language: en

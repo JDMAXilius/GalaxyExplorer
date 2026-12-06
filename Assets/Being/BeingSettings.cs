@@ -5,7 +5,8 @@ namespace Cosmic.Companion
     [CreateAssetMenu(menuName = "Cosmic/Companion Settings")]
     public class BeingSettings : ScriptableObject
     {
-        public string model = "gpt-realtime";
+        // gpt-realtime is shut down on 2027-01-20 (OpenAI); the mini model costs about a third of gpt-realtime-2.1 (CS-388).
+        public string model = "gpt-realtime-2.1-mini";
         public string voice = "marin";
         public string transcriptionModel = "gpt-4o-transcribe";
         public string language = "en";
