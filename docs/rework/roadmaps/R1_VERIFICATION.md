@@ -30,7 +30,7 @@ regressions surface only on the headset weeks later.
   `DrawMeshInstanced*` call sites are listed as **warnings only** until the [TERM] measurement of whether BiRP already applies the
   instance multiplier (the row next to CS-118) settles the rule.
 - **R1-P1-03** `tools/checks/budgets.py`: ratchet counters (singletons, runtime `Find*`, `Resources.Load` outside an allowlist,
-  `Update` methods, file length > 600 lines, UI polling). Today's counts (18 singletons, 77 `Find*`) are the ceiling; a change may
+  `Update` methods, file length > 600 lines, UI polling). Today's counts, measured by the tool on 6 Dec 2026 (21 singletons — the audit's 18 missed `Singleton<T>` subclasses and digit-named classes — 75 runtime `Find*`, 99 `Update` methods, 9 files over 600 lines), are the ceiling; a change may
   lower, never raise them; R4 drives them to their targets.
 - **R1-P1-04** `tools/checks/asset_graph.py`: the GUID reachability graph from the research (build scenes + Resources +
   ProjectSettings roots) turned into a tool: lists unreachable files, simulates a deletion ("what else dies if I remove X").

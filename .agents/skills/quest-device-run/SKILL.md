@@ -1,6 +1,6 @@
 ---
 name: quest-device-run
-description: Quest 3 headset runs for Cosmic Simulation XR with metavr 1.11.0 or plain adb. Installs, cold-launches with a crash check and stops com.jdmaxilius.cosmicsimulationxr; reads Unity logcat (including the voice guide's Mic lines); takes composited headset screenshots; uses Wi-Fi adb; writes the run file in docs/release/runs and maps results to fixture ids (FX-DEV, FX-MIC, FX-STEREO-01). Use it whenever a task mentions the Quest, the headset, the device, an APK, sideloading, adb, metavr or hzdb, logcat, a run sheet, a device baseline, microphone diagnosis or a one-eye check, and before any claim about what the headset does. Also use it for "device unauthorized", "more than one device", "app does not start" or a black screen. It covers which commands change the headset and must be confirmed first. Terminal session only: the cloud session has no headset and writes a [TERM] ticket instead.
+description: "Quest 3 headset runs for Cosmic Simulation XR with metavr 1.11.0 or plain adb. Installs, cold-launches with a crash check and stops com.jdmaxilius.cosmicsimulationxr; reads Unity logcat (including the voice guide's Mic lines); takes composited headset screenshots; uses Wi-Fi adb; writes the run file in docs/release/runs and maps results to fixture ids (FX-DEV, FX-MIC, FX-STEREO-01). Use it whenever a task mentions the Quest, the headset, the device, an APK, sideloading, adb, metavr or hzdb, logcat, a run sheet, a device baseline, microphone diagnosis or a one-eye check, and before any claim about what the headset does. Also use it for \"device unauthorized\", \"more than one device\", \"app does not start\" or a black screen. It covers which commands change the headset and must be confirmed first. Terminal session only: the cloud session has no headset and writes a [TERM] ticket instead."
 license: Apache-2.0 (modified)
 compatibility: Unity 6000.6.0f1, Built-in RP, OpenXR 1.18, Unity OpenXR Meta 2.6.1, XRI 3.6.0, Meta Quest 3 (Horizon OS), metavr 1.11.0, Windows host
 metadata:
@@ -190,5 +190,5 @@ Short version below; decision trees in `references/troubleshooting.md`.
 
 ## Attribution
 
-Adapted from meta-quest/agentic-tools hz-vr-debug and hz-quest-verify-first (Apache-2.0, © 2026 Meta Platforms, Inc.);
+Adapted from meta-quest/agentic-tools hz-vr-debug and hz-quest-verify-first (Apache-2.0, © Meta Platforms, Inc.; licence text in LICENSE-APACHE-2.0.txt);
 rewritten and modified for Cosmic Simulation XR.

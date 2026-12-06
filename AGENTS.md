@@ -114,5 +114,20 @@ settings from its own constants. Stereo mode (confirmed 12 Sep 2026): Android is
 ## Skills
 
 Project skills live in **`.agents/skills/`** (canonical, portable frontmatter: `name`, `description`, `license`, `compatibility`,
-`metadata`); `.claude/skills/` is a copy kept in sync and checked by `tools/checks/skills_mirror.py`. Current skill:
-`product-vision-discovery` (visual brainstorming and iterative narrowing before implementation; reusable across products).
+`metadata`); `.claude/skills/` is a copy kept in sync and checked by `tools/checks/skills_mirror.py`. Codex invokes them as
+`$name`; Claude Code as `/name` or automatically from the description.
+
+| Skill | Use it when |
+|---|---|
+| `birp-openxr-guardrails` | writing or reviewing anything in this repo, and whenever a source assumes URP, OVR or the Meta XR SDK |
+| `unity-verification-ladder` | finishing or claiming any change works (the definition of done, rung by rung) |
+| `stereo-shader-check` | touching a shader, a draw call, or anything seen in one eye only |
+| `skill-intake` | anyone proposes an outside skill, plugin, MCP server, package or sample (D-017) |
+| `quest-device-run` | anything on the headset: install, launch, logcat, screenshots, run files (terminal only) |
+| `quest-perf-budget` | fps, frame time, draw calls, Perfetto, OVR Metrics, budgets |
+| `xr-ui-stack` | any UI change: panels, cards, buttons, text, Back, the UI 2.0 builders |
+| `immersive-ux-review` | reviewing an interaction or UI change for comfort, reach, legibility and accessibility |
+| `product-vision-discovery` | visual brainstorming and iterative narrowing before implementation |
+
+Three skills are adapted from Meta's `agentic-tools` (Apache-2.0; licence text inside each skill, credits in
+`Assets/_sources/CREDITS.md`). The rest are the project's own (MIT).

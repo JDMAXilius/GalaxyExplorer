@@ -48,7 +48,7 @@ passthrough caps Quest 3 at CPU level 3 / GPU level 2, Development Build only fo
 - **R2-P2-05 Foveation decision input:** what `m_foveatedRenderingApi: 1` does on BiRP; the URP-only features list for R8.
 - **R2-P2-06** CS-195 click-through and any functional failure found in P1, each as its own ticket.
 - **Exit:** FX-PERF-01 (every place ≥ 72 fps rendered, p95 frame time ≤ 13.9 ms, 10-minute run, passthrough on),
-  FX-STEREO-01 (per-eye screenshots match for every place), FX-MIC-01..03.
+  FX-STEREO-01 (one eye at a time, every place: same objects, nothing missing, black or doubled), FX-MIC-01..03.
 
 ### P3 · Budgets enforced
 - **R2-P3-01** `docs/release/PERF_BUDGET.md`: per-place budgets for fps, frame time, draw calls, triangles, texture memory, APK size.

@@ -149,5 +149,5 @@ show mangled C++ names.
 
 ## Attribution
 
-Adapted from meta-quest/agentic-tools hz-perfetto-debug and hz-simpleperf-debug (Apache-2.0, © 2026 Meta Platforms,
-Inc.); rewritten and modified for Cosmic Simulation XR.
+Adapted from meta-quest/agentic-tools hz-perfetto-debug and hz-simpleperf-debug (Apache-2.0, © Meta Platforms, Inc.;
+licence text in LICENSE-APACHE-2.0.txt); rewritten and modified for Cosmic Simulation XR.

@@ -32,6 +32,9 @@ proper onboarding and accessibility. Builds on UI 2.0 (kept: its panels, tokens 
 - **R5-P2-01 [ui-figma]** Figma update: primary group ≤ 0.80 m at 1 m, side wings angled 20-25°, body text 1.5°, minimum 1.0°,
   targets 48 mm (ray) / 64 mm (poke), contrast ≥ 4.5:1; tokens exported.
 - **R5-P2-02** Builders regenerate the shell from the new tokens; text-size setting scales every panel (100/125/150%).
+  Fix the two unit facts found while writing the `xr-ui-stack` skill: `UiTheme.TargetMm` is 24 (spec: 48 mm ray, 64 mm poke),
+  and its comment says one canvas unit is one millimetre while the UI 2.0 shell uses 0.77 mm per Figma pixel
+  (`Ui2Shell.MetresPerPixel`) — one convention, documented in the theme.
 - **R5-P2-03** Replace the 13,662-px POI text-card images with live TMP text from body definitions (sharp, localisable, smaller).
 - **R5-P2-04** Open font family replacing Segoe UI (owner picks), SDF assets regenerated.
 - **Exit:** FX-UI-02, FX-UI-03, FX-UI-08, FX-UI-09.

@@ -9,7 +9,6 @@
       "Bash(metavr docs*)",
       "Bash(metavr cli-help*)",
       "Bash(metavr capture screenshot*)",
-      "Bash(metavr perf capture*)",
       "Bash(metavr perf analyze-trace*)",
       "Bash(metavr perf compare*)",
       "mcp__metavr__vr_docs_search",
@@ -27,6 +26,14 @@
       "Bash(metavr files rm*)",
       "Bash(metavr device vrruntime set*)",
       "Bash(metavr update*)",
+      "Bash(metavr perf capture*)",
+      "Bash(metavr app launch*)",
+      "Bash(metavr app stop*)",
+      "Bash(metavr app clear*)",
+      "Bash(metavr adb logcat -G*)",
+      "Bash(adb shell*)",
+      "Bash(adb install*)",
+      "Bash(adb uninstall*)",
       "mcp__metavr__run",
       "mcp__metavr__app",
       "mcp__metavr__files",
@@ -49,27 +56,57 @@
     "PreToolUse": [
       {
         "matcher": "Edit|Write|MultiEdit",
-        "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.mjs\" cs-edit", "timeout": 20 }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.mjs\" cs-edit",
+            "timeout": 20
+          }
+        ]
       },
       {
         "matcher": "Bash",
-        "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.mjs\" bash", "timeout": 30 }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.mjs\" bash",
+            "timeout": 30
+          }
+        ]
       },
       {
         "matcher": "Agent",
-        "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.mjs\" editor-lock", "timeout": 20 }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.mjs\" editor-lock",
+            "timeout": 20
+          }
+        ]
       }
     ],
     "SubagentStop": [
       {
         "matcher": "unity-editor",
-        "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.mjs\" editor-unlock", "timeout": 20 }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.mjs\" editor-unlock",
+            "timeout": 20
+          }
+        ]
       }
     ],
     "SessionStart": [
       {
         "matcher": "startup|clear",
-        "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.mjs\" session-start", "timeout": 20 }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.mjs\" session-start",
+            "timeout": 20
+          }
+        ]
       }
     ]
   }

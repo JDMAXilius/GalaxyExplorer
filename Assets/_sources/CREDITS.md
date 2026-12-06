@@ -204,8 +204,10 @@ Project skills under `.agents/skills/` (mirrored byte for byte in `.claude/skill
 repository has no NOTICE file). Rewritten in our own words for this project's stack (Unity 6000.6 Built-in RP, Unity
 OpenXR with the Meta OpenXR feature 2.6.1, no Meta XR Core SDK); no text copied verbatim. Each `SKILL.md` carries
 `license: Apache-2.0 (modified)` and an Attribution section. The sources were read on the `main` branch on 6 Dec 2026
-for the research note `research_notes/Agent tools usage and project rework/meta_metavr_agentic_tools.md`; the 40-character
-commit was not recorded, so the next re-read pins it here (D-017).
+for the research note `research_notes/Agent tools usage and project rework/meta_metavr_agentic_tools.md`. Pinned on 6 Dec 2026
+(D-017) to commit `3a8553d10a5a1bd1bf9beaaa950243fbbed3b9ea` (the repository HEAD when pinned; the reading may predate it by
+hours, so re-check the three source skills against that commit at the next review). The Apache-2.0 licence text from that commit
+ships in each adapted skill as `LICENSE-APACHE-2.0.txt` (§4(a)); the licence file reads "Copyright 2025 Meta Platforms, Inc.".
 
 | File | What | Source | Licence | Date | Edits |
 |---|---|---|---|---|---|

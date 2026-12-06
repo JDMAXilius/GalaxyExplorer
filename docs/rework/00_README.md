@@ -72,7 +72,8 @@ Order and parallelism: see `04_ORCHESTRATION.md` (waves W0-W7, gates G0-G8, crit
 
 | Date | Wave | Unreachable assets | Singletons | Runtime `Find*` | Tests | Device baseline | Notes |
 |---|---|---|---|---|---|---|---|
-| 2026-12-06 | — | 941 files / 379 MB | 18 | 77 | 0 | none | programme proposed |
+| 2026-12-06 | — | 941 files / 379 MB | 18 | 77 | 0 | none | programme proposed (audit counts) |
+| 2026-12-06 | W0/W1 | 941 files (632 first-party, 354 MB) | 21 | 75 | 0 (6 check self-tests) | none | `tools/checks` measured; CS-388 voice fix, R0-P1, R0-P2, R1-P1 landed in code |
 
 ## 7. Urgent, independent of approval
 

@@ -112,5 +112,5 @@ the review on the headset, and a one-line verdict: **Blocked** (any S1), **Chang
 
 ## Attribution
 
-Adapted from meta-quest/agentic-tools hz-immersive-designer (Apache-2.0, © 2026 Meta Platforms, Inc.); rewritten and
+Adapted from meta-quest/agentic-tools hz-immersive-designer (Apache-2.0, © Meta Platforms, Inc.; licence text in LICENSE-APACHE-2.0.txt); rewritten and
 modified for Cosmic Simulation XR, with additions from Meta's hands and mixed-reality design guidelines.
